@@ -32,6 +32,18 @@ See the [user manual and FAQ](Manual.md) for drawing tools, saving, and troubles
 
 ---
 
+## Before you sign in
+
+Before signing in with GitHub, make sure your artwork library is set up:
+
+1. Create a public GitHub repository named `gridcraft-artworks`.
+2. Add a `README.md` file to the repository.
+3. Install the gridcraft-auth GitHub App on your `gridcraft-artworks` repository.
+
+For detailed instructions, see the [GitHub App Setup Guide](docs/GITHUB_APP_SETUP.md).
+
+---
+
 ## Features
 
 - **GitHub Authentication** - Sign in seamlessly with GitHub via GitHub App `gridcraft-auth`
