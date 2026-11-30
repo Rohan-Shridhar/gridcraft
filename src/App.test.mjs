@@ -315,3 +315,56 @@ test("fill shortcut uses a newly selected color without repainting first", async
   await historyKey();
   assert.deepEqual(colors(3), ["#e63946", "transparent", "transparent"]);
 });
+
+async function switchGridSize(size) {
+  const sizeButton = [...document.querySelectorAll(".grid-size-btn")].find(
+    (button) => button.textContent === `${size}×${size}`,
+  );
+  await act(async () => sizeButton.click());
+}
+
+function assertEditingGrid(size) {
+  const grid = document.getElementById("pixel-grid");
+  assert.equal(grid.querySelectorAll("[data-cell-index]").length, size * size);
+  assert.equal(grid.getAttribute("role"), "grid");
+  assert.equal(
+    document
+      .querySelector('[aria-label="Preview mode"]')
+      .getAttribute("aria-pressed"),
+    "false",
+  );
+}
+
+for (const size of [32, 64, 128]) {
+  test(`guest editor stays in editing mode after switching to ${size}×${size}`, async (context) => {
+    context.mock.timers.enable({ apis: ["setTimeout"] });
+    await switchGridSize(size);
+    assertEditingGrid(size);
+  });
+
+  test(`artwork editor stays in editing mode after switching to ${size}×${size}`, async (context) => {
+    const originalConfirm = window.confirm;
+    window.confirm = context.mock.fn(() => true);
+    context.after(() => {
+      window.confirm = originalConfirm;
+    });
+    await act(async () =>
+      root.render(
+        createElement(
+          StrictMode,
+          null,
+          createElement(ArtworkEditor, {
+            owner: "owner",
+            repoName: "album",
+            storyId: "story",
+            artworkId: "artwork",
+            onDirtyChange() {},
+            showToast() {},
+          }),
+        ),
+      ),
+    );
+    await switchGridSize(size);
+    assertEditingGrid(size);
+  });
+}
