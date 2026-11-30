@@ -305,7 +305,6 @@ function AppContent({ showToast, toast }) {
     setGridSize(snap.gridSize);
     dispatchCanvas({ type: "reset", cells: snap.cells });
     setBackgroundColor(snap.backgroundColor);
-    setShowGrid(snap.gridSize < 32);
   }, []);
 
   const snaps = useSnaps({
@@ -328,7 +327,6 @@ function AppContent({ showToast, toast }) {
       return;
 
     setGridSize(newSize);
-    setShowGrid(newSize < 32);
     dispatchCanvas({ type: "reset", cells: Array(newSize * newSize).fill(EMPTY_CELL) });
 
     showToast(`Grid set to ${newSize}×${newSize}`, "success");

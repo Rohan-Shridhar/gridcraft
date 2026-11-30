@@ -357,7 +357,6 @@ export default function ArtworkEditor({
                   onClick={() => {
                     if (window.confirm(`Changing to ${size}×${size} clears the current drawing. Continue?`)) {
                       editor.changeGridSize(size);
-                      setShowGrid(size < 32);
                     }
                   }}
                   aria-pressed={editor.gridSize === size}
