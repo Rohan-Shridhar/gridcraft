@@ -4721,3 +4721,130 @@ body.light-theme .artwork-card {
   outline-offset: 2px;
   box-shadow: 0 0 0 4px #111;
 }
+
+/* GridCraft confirmation dialog */
+
+.confirmation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.confirmation-modal {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 28px;
+
+  background: var(--menu-bg-color);
+  color: var(--menu-text-color);
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--menu-text-color) 20%,
+    transparent
+  );
+
+  border-radius: 12px;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+
+  font-family: inherit;
+  text-align: center;
+
+  animation: confirmation-appear 0.2s ease;
+}
+
+.confirmation-icon {
+  margin-bottom: 14px;
+  color: var(--footer-link-hover);
+  font-size: 32px;
+}
+
+.confirmation-modal h2 {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 1.35rem;
+}
+
+.confirmation-modal p {
+  margin: 0 0 24px;
+  color: var(--menu-text-color);
+  opacity: 0.8;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.confirmation-actions button {
+  flex: 1;
+  padding: 11px 16px;
+
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.confirmation-cancel {
+  background: transparent;
+  color: var(--menu-text-color);
+  border: 1px solid var(--menu-text-color);
+}
+
+.confirmation-cancel:hover {
+  background: color-mix(
+    in srgb,
+    var(--menu-text-color) 10%,
+    transparent
+  );
+}
+
+.confirmation-confirm {
+  background: var(--footer-link-hover);
+  color: white;
+  border: 1px solid var(--footer-link-hover);
+}
+
+.confirmation-confirm:hover {
+  filter: brightness(1.1);
+}
+
+@keyframes confirmation-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .confirmation-modal {
+    padding: 22px;
+  }
+
+  .confirmation-actions {
+    flex-direction: column-reverse;
+  }
+}
+
