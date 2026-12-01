@@ -60,6 +60,19 @@ function AppContent({ showToast, toast }) {
   const [artworkDirty, setArtworkDirty] = useState(false);
   const [storyDirty, setStoryDirty] = useState(false);
 
+  const [confirmation, setConfirmation] = useState(null);
+
+  const closeConfirmation = (confirmed) => {
+    const action = confirmation;
+    setConfirmation(null);
+
+    if (confirmed) {
+      action?.onConfirm?.();
+    } else {
+      action?.onCancel?.();
+    }
+  };
+  
   const activeView = route.view;
   const selectedAlbum = route.album;
   const selectedArtworkId = route.artworkId;
@@ -88,46 +101,115 @@ function AppContent({ showToast, toast }) {
     setRoute({ view, album, artworkId, storyId, branch });
   }, []);
   const changeSelectedBranch = useCallback((branch) => {
-    if ((activeView === "artwork-editor" && artworkDirty) || storyDirty) {
-      if (!window.confirm("Switch branches and discard your unsaved changes?")) return;
-    }
-    navigateTo(activeView, selectedAlbum, selectedArtworkId, false, branch, selectedStoryId);
-  }, [activeView, artworkDirty, storyDirty, navigateTo, selectedAlbum, selectedArtworkId, selectedStoryId]);
+  const switchBranch = () => {
+    navigateTo(
+      activeView,
+      selectedAlbum,
+      selectedArtworkId,
+      false,
+      branch,
+      selectedStoryId
+    );
+  };
+
+  if ((activeView === "artwork-editor" && artworkDirty) || storyDirty) {
+    setConfirmation({
+      title: "Switch branch?",
+      message: "Your unsaved changes may be lost. Do you want to continue?",
+      confirmText: "Switch branch",
+      onConfirm: switchBranch,
+    });
+    return;
+  }
+
+  switchBranch();
+}, [
+  activeView,
+  artworkDirty,
+  storyDirty,
+  navigateTo,
+  selectedAlbum,
+  selectedArtworkId,
+  selectedStoryId,
+]);
   const navigateFromHeader = useCallback((view) => {
-    if (
-      ((activeView === "artwork-editor" && artworkDirty) || storyDirty) &&
-      !window.confirm("Leave this page? Any unsaved changes will be lost.")
-    ) return;
-    navigateTo(view);
-  }, [activeView, artworkDirty, storyDirty, navigateTo]);
+  const hasChanges =
+    (activeView === "artwork-editor" && artworkDirty) || storyDirty;
+
+  if (hasChanges) {
+    setConfirmation({
+      title: "Leave this page?",
+      message: "You have unsaved changes. Leaving now may cause you to lose your work.",
+      confirmText: "Leave anyway",
+      onConfirm: () => navigateTo(view),
+    });
+    return;
+  }
+
+  navigateTo(view);
+}, [activeView, artworkDirty, storyDirty, navigateTo]);
   const logoutFromHeader = useCallback(() => {
-    if (
-      ((activeView === "artwork-editor" && artworkDirty) || storyDirty) &&
-      !window.confirm("Sign out and leave this page? Any unsaved changes will be lost.")
-    ) return;
-    logout();
-  }, [activeView, artworkDirty, storyDirty, logout]);
+  const hasChanges =
+    (activeView === "artwork-editor" && artworkDirty) || storyDirty;
+
+  if (hasChanges) {
+    setConfirmation({
+      title: "Sign out?",
+      message: "You have unsaved changes. Are you sure you want to sign out?",
+      confirmText: "Sign out",
+      onConfirm: logout,
+    });
+    return;
+  }
+
+  logout();
+}, [activeView, artworkDirty, storyDirty, logout]);
 
   useEffect(() => {
-    const handlePopState = () => {
-      const nextRoute = parseRoute(window.location.pathname);
-      if ((route.view === "artwork-editor" && artworkDirty) || storyDirty) {
-        const leave = window.confirm("Leave this page? Any unsaved changes will be lost.");
-        if (!leave) {
-          const currentPath = route.view === "artwork-editor"
-            ? `/albums/${route.album.owner}/${route.album.repo}/stories/${encodeURIComponent(route.storyId)}/artworks/${encodeURIComponent(route.artworkId)}`
-            : `/albums/${route.album.owner}/${route.album.repo}`;
-          const branchQuery = route.branch && route.branch !== "master" ? `?branch=${encodeURIComponent(route.branch)}` : "";
-          window.history.pushState(null, "", `${currentPath}${branchQuery}`);
-          return;
-        }
-      }
-      setRoute(nextRoute);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [route, artworkDirty, storyDirty]);
+  const handlePopState = () => {
+    const nextRoute = parseRoute(window.location.pathname);
 
+    if (
+      (route.view === "artwork-editor" && artworkDirty) ||
+      storyDirty
+    ) {
+      const currentPath =
+        route.view === "artwork-editor"
+          ? `/albums/${route.album.owner}/${route.album.repo}/stories/${encodeURIComponent(route.storyId)}/artworks/${encodeURIComponent(route.artworkId)}`
+          : `/albums/${route.album.owner}/${route.album.repo}`;
+
+      const branchQuery =
+        route.branch && route.branch !== "master"
+          ? `?branch=${encodeURIComponent(route.branch)}`
+          : "";
+
+      setConfirmation({
+        title: "Leave this page?",
+        message: "You have unsaved changes. Do you want to leave?",
+        confirmText: "Leave anyway",
+        onConfirm: () => setRoute(nextRoute),
+        onCancel: () => {
+          window.history.pushState(
+            null,
+            "",
+            `${currentPath}${branchQuery}`
+          );
+        },
+      });
+
+      return;
+    }
+
+    setRoute(nextRoute);
+  };
+
+  window.addEventListener("popstate", handlePopState);
+
+  return () => {
+    window.removeEventListener("popstate", handlePopState);
+  };
+}, [route, artworkDirty, storyDirty]);
+  
   const [gridSize, setGridSize] = useState(DEFAULT_GRID_SIZE);
   const [{ cells, history, future }, dispatchCanvas] = useReducer(
     artworkHistoryReducer,
@@ -472,6 +554,46 @@ showToast("Importing your image...", "info");
       />
 
       {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
+
+      {confirmation && (
+      <div className="confirmation-backdrop">
+        <div
+          className="confirmation-modal"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="confirmation-title"
+          aria-describedby="confirmation-message"
+        >
+          <div className="confirmation-icon">
+            <i className="fa-solid fa-triangle-exclamation"></i>
+          </div>
+
+          <h2 id="confirmation-title">
+            {confirmation.title}
+          </h2>
+
+          <p id="confirmation-message">
+            {confirmation.message}
+          </p>
+
+          <div className="confirmation-actions">
+            <button
+              className="confirmation-cancel"
+              onClick={() => closeConfirmation(false)}
+            >
+              Stay
+            </button>
+
+            <button
+              className="confirmation-confirm"
+              onClick={() => closeConfirmation(true)}
+            >
+              {confirmation.confirmText || "Continue"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
 
       {activeView === "dashboard" && isAuthenticated ? (
         <>
