@@ -54,25 +54,12 @@ function parseRoute(pathname) {
   return { view: "404", album: null, artworkId: null, branch };
 }
 
-function AppContent({ showToast, toast }) {
+function AppContent({ showToast, toast, dismissToast }) {
   const { user, isAuthenticated, isLoading, login, logout } = useAuth();
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [artworkDirty, setArtworkDirty] = useState(false);
   const [storyDirty, setStoryDirty] = useState(false);
 
-  const [confirmation, setConfirmation] = useState(null);
-
-  const closeConfirmation = (confirmed) => {
-    const action = confirmation;
-    setConfirmation(null);
-
-    if (confirmed) {
-      action?.onConfirm?.();
-    } else {
-      action?.onCancel?.();
-    }
-  };
-  
   const activeView = route.view;
   const selectedAlbum = route.album;
   const selectedArtworkId = route.artworkId;
@@ -101,115 +88,46 @@ function AppContent({ showToast, toast }) {
     setRoute({ view, album, artworkId, storyId, branch });
   }, []);
   const changeSelectedBranch = useCallback((branch) => {
-  const switchBranch = () => {
-    navigateTo(
-      activeView,
-      selectedAlbum,
-      selectedArtworkId,
-      false,
-      branch,
-      selectedStoryId
-    );
-  };
-
-  if ((activeView === "artwork-editor" && artworkDirty) || storyDirty) {
-    setConfirmation({
-      title: "Switch branch?",
-      message: "Your unsaved changes may be lost. Do you want to continue?",
-      confirmText: "Switch branch",
-      onConfirm: switchBranch,
-    });
-    return;
-  }
-
-  switchBranch();
-}, [
-  activeView,
-  artworkDirty,
-  storyDirty,
-  navigateTo,
-  selectedAlbum,
-  selectedArtworkId,
-  selectedStoryId,
-]);
+    if ((activeView === "artwork-editor" && artworkDirty) || storyDirty) {
+      if (!window.confirm("Switch branches and discard your unsaved changes?")) return;
+    }
+    navigateTo(activeView, selectedAlbum, selectedArtworkId, false, branch, selectedStoryId);
+  }, [activeView, artworkDirty, storyDirty, navigateTo, selectedAlbum, selectedArtworkId, selectedStoryId]);
   const navigateFromHeader = useCallback((view) => {
-  const hasChanges =
-    (activeView === "artwork-editor" && artworkDirty) || storyDirty;
-
-  if (hasChanges) {
-    setConfirmation({
-      title: "Leave this page?",
-      message: "You have unsaved changes. Leaving now may cause you to lose your work.",
-      confirmText: "Leave anyway",
-      onConfirm: () => navigateTo(view),
-    });
-    return;
-  }
-
-  navigateTo(view);
-}, [activeView, artworkDirty, storyDirty, navigateTo]);
+    if (
+      ((activeView === "artwork-editor" && artworkDirty) || storyDirty) &&
+      !window.confirm("Leave this page? Any unsaved changes will be lost.")
+    ) return;
+    navigateTo(view);
+  }, [activeView, artworkDirty, storyDirty, navigateTo]);
   const logoutFromHeader = useCallback(() => {
-  const hasChanges =
-    (activeView === "artwork-editor" && artworkDirty) || storyDirty;
-
-  if (hasChanges) {
-    setConfirmation({
-      title: "Sign out?",
-      message: "You have unsaved changes. Are you sure you want to sign out?",
-      confirmText: "Sign out",
-      onConfirm: logout,
-    });
-    return;
-  }
-
-  logout();
-}, [activeView, artworkDirty, storyDirty, logout]);
+    if (
+      ((activeView === "artwork-editor" && artworkDirty) || storyDirty) &&
+      !window.confirm("Sign out and leave this page? Any unsaved changes will be lost.")
+    ) return;
+    logout();
+  }, [activeView, artworkDirty, storyDirty, logout]);
 
   useEffect(() => {
-  const handlePopState = () => {
-    const nextRoute = parseRoute(window.location.pathname);
+    const handlePopState = () => {
+      const nextRoute = parseRoute(window.location.pathname);
+      if ((route.view === "artwork-editor" && artworkDirty) || storyDirty) {
+        const leave = window.confirm("Leave this page? Any unsaved changes will be lost.");
+        if (!leave) {
+          const currentPath = route.view === "artwork-editor"
+            ? `/albums/${route.album.owner}/${route.album.repo}/stories/${encodeURIComponent(route.storyId)}/artworks/${encodeURIComponent(route.artworkId)}`
+            : `/albums/${route.album.owner}/${route.album.repo}`;
+          const branchQuery = route.branch && route.branch !== "master" ? `?branch=${encodeURIComponent(route.branch)}` : "";
+          window.history.pushState(null, "", `${currentPath}${branchQuery}`);
+          return;
+        }
+      }
+      setRoute(nextRoute);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [route, artworkDirty, storyDirty]);
 
-    if (
-      (route.view === "artwork-editor" && artworkDirty) ||
-      storyDirty
-    ) {
-      const currentPath =
-        route.view === "artwork-editor"
-          ? `/albums/${route.album.owner}/${route.album.repo}/stories/${encodeURIComponent(route.storyId)}/artworks/${encodeURIComponent(route.artworkId)}`
-          : `/albums/${route.album.owner}/${route.album.repo}`;
-
-      const branchQuery =
-        route.branch && route.branch !== "master"
-          ? `?branch=${encodeURIComponent(route.branch)}`
-          : "";
-
-      setConfirmation({
-        title: "Leave this page?",
-        message: "You have unsaved changes. Do you want to leave?",
-        confirmText: "Leave anyway",
-        onConfirm: () => setRoute(nextRoute),
-        onCancel: () => {
-          window.history.pushState(
-            null,
-            "",
-            `${currentPath}${branchQuery}`
-          );
-        },
-      });
-
-      return;
-    }
-
-    setRoute(nextRoute);
-  };
-
-  window.addEventListener("popstate", handlePopState);
-
-  return () => {
-    window.removeEventListener("popstate", handlePopState);
-  };
-}, [route, artworkDirty, storyDirty]);
-  
   const [gridSize, setGridSize] = useState(DEFAULT_GRID_SIZE);
   const [{ cells, history, future }, dispatchCanvas] = useReducer(
     artworkHistoryReducer,
@@ -352,6 +270,8 @@ function AppContent({ showToast, toast }) {
   useEffect(() => {
     if (!hasUnsavedChanges) return;
 
+    // Browsers only permit their own native confirmation for tab close/reload.
+    // Custom React dialogs and styled toasts cannot be shown during beforeunload.
     const handleBeforeUnload = (event) => {
       event.preventDefault();
       event.returnValue = "";
@@ -438,10 +358,13 @@ function AppContent({ showToast, toast }) {
     if (isExporting) return;
 
     const grid = document.getElementById("pixel-grid");
-    if (!grid) return;
+    if (!grid) {
+      showToast("The canvas could not be found. Please try again.", "error");
+      return;
+    }
 
     setIsExporting(true);
-    showToast("Preparing your artwork for export...", "info");
+    showToast("Preparing your PNG export…", "info");
     grid.classList.add("no-border", "no-gap");
 
     try {
@@ -454,10 +377,11 @@ function AppContent({ showToast, toast }) {
       link.download = "gridcraft.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
-      showToast("Your artwork has been exported successfully!", "success");
+
+      showToast("Your artwork has been exported as gridcraft.png.", "success");
     } catch (error) {
       console.error("Failed to export image", error);
-      showToast("Export failed. Please try again.", "error");
+      showToast("We couldn't export your artwork. Please try again.", "error");
     } finally {
       grid.classList.remove("no-border", "no-gap");
       setIsExporting(false);
@@ -470,62 +394,80 @@ function AppContent({ showToast, toast }) {
     if (!file) return;
 
     if (!file.type.startsWith("image/") && !file.name.toLowerCase().endsWith(".svg")) {
-      showToast("Unsupported file format. Please select an image.", "error");
+      showToast("Please choose a valid image file (PNG, JPG, GIF or SVG).", "error");
       return;
     }
 
-showToast("Importing your image...", "info");
+    showToast(`Importing ${file.name}…`, "info");
 
     const reader = new FileReader();
+
+    reader.onerror = () => {
+      showToast("We couldn't read that file. Please try another image.", "error");
+    };
 
     reader.onload = (ev) => {
       const img = new Image();
 
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = gridSize;
-        canvas.height = gridSize;
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, gridSize, gridSize);
-
-        const pixels = ctx.getImageData(0, 0, gridSize, gridSize).data;
-
-        const newCells = [];
-        const uniqueColors = new Set();
-
-        for (let i = 0; i < gridSize * gridSize; i++) {
-          const r = pixels[i * 4];
-          const g = pixels[i * 4 + 1];
-          const b = pixels[i * 4 + 2];
-          const a = pixels[i * 4 + 3];
-
-          uniqueColors.add(`${r}-${g}-${b}`);
-
-          newCells.push(a < 30 ? EMPTY_CELL : rgbToHex(r, g, b));
-        }
-
-        if (uniqueColors.size > 80) {
-          if (!window.confirm("Image too detailed. Continue?")) return;
-        }
-
-        dispatchCanvas({ type: "replace", cells: newCells });
-
-        showToast("Image imported!", "success");
-      };
       img.onerror = () => {
-        showToast("Unable to process this image. Please try another file.", "error");
+        showToast("This image couldn't be opened. Please check the file and try again.", "error");
       };
 
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = gridSize;
+          canvas.height = gridSize;
+
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            throw new Error("Canvas context is unavailable");
+          }
+
+          ctx.drawImage(img, 0, 0, gridSize, gridSize);
+
+          const pixels = ctx.getImageData(0, 0, gridSize, gridSize).data;
+          const newCells = [];
+          const uniqueColors = new Set();
+
+          for (let i = 0; i < gridSize * gridSize; i++) {
+            const r = pixels[i * 4];
+            const g = pixels[i * 4 + 1];
+            const b = pixels[i * 4 + 2];
+            const a = pixels[i * 4 + 3];
+
+            uniqueColors.add(`${r}-${g}-${b}`);
+            newCells.push(a < 30 ? EMPTY_CELL : rgbToHex(r, g, b));
+          }
+
+          if (uniqueColors.size > 80) {
+            if (!window.confirm("This image contains many colours and may look simplified on the pixel grid. Continue?")) {
+              showToast("Image import cancelled.", "info");
+              return;
+            }
+          }
+
+          dispatchCanvas({ type: "replace", cells: newCells });
+          showToast("Image imported successfully. Your canvas is ready!", "success");
+        } catch (error) {
+          console.error("Failed to import image", error);
+          showToast("We couldn't process this image. Try a different PNG, JPG or SVG file.", "error");
+        }
+      };
+
+      if (!ev.target?.result) {
+        showToast("The selected file couldn't be loaded. Please try again.", "error");
+        return;
+      }
       img.src = ev.target.result;
     };
 
-    reader.onerror = () => {
-      showToast("Unable to read the selected image.", "error");
-    };
-    
-    reader.readAsDataURL(file);
-    
+    try {
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error("Failed to read image file", error);
+      showToast("We couldn't start the image import. Please try again.", "error");
+    }
   };
 
   const isPreview = !showGrid;
@@ -553,47 +495,31 @@ showToast("Importing your image...", "info");
         setActiveView={navigateFromHeader}
       />
 
-      {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
-
-      {confirmation && (
-      <div className="confirmation-backdrop">
+      {toast && (
         <div
-          className="confirmation-modal"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="confirmation-title"
-          aria-describedby="confirmation-message"
+          key={toast.id}
+          className={`toast toast--${toast.type}`}
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live={toast.type === "error" ? "assertive" : "polite"}
+          aria-atomic="true"
         >
-          <div className="confirmation-icon">
-            <i className="fa-solid fa-triangle-exclamation"></i>
-          </div>
-
-          <h2 id="confirmation-title">
-            {confirmation.title}
-          </h2>
-
-          <p id="confirmation-message">
-            {confirmation.message}
-          </p>
-
-          <div className="confirmation-actions">
-            <button
-              className="confirmation-cancel"
-              onClick={() => closeConfirmation(false)}
-            >
-              Stay
-            </button>
-
-            <button
-              className="confirmation-confirm"
-              onClick={() => closeConfirmation(true)}
-            >
-              {confirmation.confirmText || "Continue"}
-            </button>
-          </div>
+          <span className={`toast__icon toast__icon--${toast.type}`} aria-hidden="true">
+            {toast.type === "success" ? "✓" : toast.type === "error" ? "!" : "i"}
+          </span>
+          <span className="toast__content">
+            <strong className="toast__title">{toast.title}</strong>
+            <span className="toast__message">{toast.msg}</span>
+          </span>
+          <button
+            type="button"
+            className="toast__close"
+            onClick={dismissToast}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
         </div>
-      </div>
-    )}
+      )}
 
       {activeView === "dashboard" && isAuthenticated ? (
         <>
@@ -746,24 +672,59 @@ showToast("Importing your image...", "info");
 function App() {
   const [toast, setToast] = useState(null);
   const toastTimeoutRef = useRef(null);
+  const toastIdRef = useRef(0);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+      toastTimeoutRef.current = null;
+    }
+    setToast(null);
+  }, []);
 
   const showToast = useCallback((msg, type = "error") => {
-    setToast({ msg, type });
+    const safeType = ["success", "error", "info", "warning"].includes(type)
+      ? type
+      : "info";
+    const titles = {
+      success: "All done!",
+      error: "Something went wrong",
+      info: "Please wait",
+      warning: "Heads up",
+    };
+
+    setToast({
+      id: ++toastIdRef.current,
+      msg,
+      type: safeType,
+      title: titles[safeType],
+    });
 
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current);
     }
 
-    const duration = type === "error" ? 6000 : 4000;
-
     toastTimeoutRef.current = setTimeout(() => {
       setToast(null);
-    }, duration);
+      toastTimeoutRef.current = null;
+    }, 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) {
+        clearTimeout(toastTimeoutRef.current);
+      }
+    };
   }, []);
 
   return (
     <AuthProvider showToast={showToast}>
-      <AppContent showToast={showToast} toast={toast} />
+      <AppContent
+        showToast={showToast}
+        toast={toast}
+        dismissToast={dismissToast}
+      />
     </AuthProvider>
   );
 }
