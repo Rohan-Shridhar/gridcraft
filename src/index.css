@@ -1713,85 +1713,171 @@ body.light-theme .contributor-card-avatar {
   width: 100%;
 }
 
-
-/* GridCraft notification messages */
-
+/* GridCraft notifications */
 .toast {
+  --toast-accent: var(--footer-link-hover);
+
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 9999;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 99999;
 
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.8rem;
 
-  min-width: 240px;
-  max-width: 360px;
-  padding: 14px 18px;
+  width: min(24rem, calc(100vw - 2.5rem));
+  min-width: 0;
+  padding: 0.9rem 0.95rem;
+  box-sizing: border-box;
 
+  border: 1px solid color-mix(in srgb, var(--toast-accent) 48%, transparent);
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 8px;
   background: var(--menu-bg-color);
   color: var(--menu-text-color);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
 
-  border: 1px solid var(--surface-border);
-  border-left: 4px solid var(--accent);
-  border-radius: 10px;
-
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-
-  font-family: "TikTok Sans", "Segoe UI", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
+  font-family: "Minecraft", "Courier New", monospace;
+  font-size: 0.72rem;
   line-height: 1.5;
 
-  animation: toast-slide-in 0.3s ease;
+  animation: toast-slide-in 0.24s ease-out both;
 }
 
-/* Success notification */
-.toast.success {
-  border-left-color: #91bd59;
+.toast--success {
+  --toast-accent: #22a06b;
 }
 
-/* Error notification */
-.toast.error {
-  border-left-color: #dc7770;
+.toast--error {
+  --toast-accent: #e05252;
 }
 
-/* Information notification */
-.toast.info {
-  border-left-color: var(--accent);
+.toast--info {
+  --toast-accent: var(--footer-link-hover);
 }
 
-/* Notification icons */
-.toast i {
-  font-size: 18px;
-  flex-shrink: 0;
+.toast--warning {
+  --toast-accent: #d69b35;
 }
 
-/* Notification entrance animation */
+.toast__icon {
+  display: grid;
+  flex: 0 0 1.8rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--toast-accent) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
+  color: var(--toast-accent);
+  font-family: Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.toast__content {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.toast__title {
+  color: var(--menu-text-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.toast__message {
+  overflow-wrap: anywhere;
+  color: var(--footer-text-color);
+  font-family: "Minecraft", "Courier New", monospace;
+  font-size: 0.64rem;
+}
+
+.toast__close {
+  display: grid;
+  flex: 0 0 1.7rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--footer-text-color);
+  font: 1.15rem/1 Arial, sans-serif;
+  cursor: url("/cursors/pointer.png"), pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.toast__close:hover {
+  border-color: color-mix(in srgb, var(--toast-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
+  color: var(--menu-text-color);
+}
+
+.toast__close:focus-visible {
+  outline: 2px solid var(--toast-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .toast {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    width: calc(100vw - 1.5rem);
+    padding: 0.8rem;
+    gap: 0.65rem;
+  }
+
+  .toast__message {
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid-cont {
+    padding: 0.75rem;
+  }
+
+  .column-coordinates {
+    padding-inline: 0.75rem;
+  }
+
+  .row-coordinates {
+    padding-block: 0.75rem;
+  }
+}
+
 @keyframes toast-slide-in {
   from {
     transform: translateX(120%);
     opacity: 0;
   }
-
   to {
     transform: translateX(0);
     opacity: 1;
   }
 }
 
-/* Mobile notification positioning */
-@media (max-width: 640px) {
-  .toast {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    min-width: 0;
-    max-width: none;
+@keyframes toast-fade-out {
+  to {
+    opacity: 0;
+    transform: translateX(120%);
   }
 }
-
 
 /* Product landing page and editor theme */
 :root {
@@ -4721,130 +4807,3 @@ body.light-theme .artwork-card {
   outline-offset: 2px;
   box-shadow: 0 0 0 4px #111;
 }
-
-/* GridCraft confirmation dialog */
-
-.confirmation-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 11000;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(3px);
-}
-
-.confirmation-modal {
-  width: 100%;
-  max-width: 420px;
-  box-sizing: border-box;
-  padding: 28px;
-
-  background: var(--menu-bg-color);
-  color: var(--menu-text-color);
-
-  border: 1px solid color-mix(
-    in srgb,
-    var(--menu-text-color) 20%,
-    transparent
-  );
-
-  border-radius: 12px;
-
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
-
-  font-family: inherit;
-  text-align: center;
-
-  animation: confirmation-appear 0.2s ease;
-}
-
-.confirmation-icon {
-  margin-bottom: 14px;
-  color: var(--footer-link-hover);
-  font-size: 32px;
-}
-
-.confirmation-modal h2 {
-  margin: 0 0 12px;
-  font-family: inherit;
-  font-size: 1.35rem;
-}
-
-.confirmation-modal p {
-  margin: 0 0 24px;
-  color: var(--menu-text-color);
-  opacity: 0.8;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.confirmation-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-
-.confirmation-actions button {
-  flex: 1;
-  padding: 11px 16px;
-
-  border-radius: 7px;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.confirmation-cancel {
-  background: transparent;
-  color: var(--menu-text-color);
-  border: 1px solid var(--menu-text-color);
-}
-
-.confirmation-cancel:hover {
-  background: color-mix(
-    in srgb,
-    var(--menu-text-color) 10%,
-    transparent
-  );
-}
-
-.confirmation-confirm {
-  background: var(--footer-link-hover);
-  color: white;
-  border: 1px solid var(--footer-link-hover);
-}
-
-.confirmation-confirm:hover {
-  filter: brightness(1.1);
-}
-
-@keyframes confirmation-appear {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@media (max-width: 480px) {
-  .confirmation-modal {
-    padding: 22px;
-  }
-
-  .confirmation-actions {
-    flex-direction: column-reverse;
-  }
-}
-
