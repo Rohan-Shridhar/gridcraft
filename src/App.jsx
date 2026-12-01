@@ -359,6 +359,7 @@ function AppContent({ showToast, toast }) {
     if (!grid) return;
 
     setIsExporting(true);
+    showToast("Preparing your artwork for export...", "info");
     grid.classList.add("no-border", "no-gap");
 
     try {
@@ -371,9 +372,10 @@ function AppContent({ showToast, toast }) {
       link.download = "gridcraft.png";
       link.href = canvas.toDataURL("image/png");
       link.click();
+      showToast("Your artwork has been exported successfully!", "success");
     } catch (error) {
       console.error("Failed to export image", error);
-      showToast("Export failed");
+      showToast("Export failed. Please try again.", "error");
     } finally {
       grid.classList.remove("no-border", "no-gap");
       setIsExporting(false);
@@ -386,9 +388,11 @@ function AppContent({ showToast, toast }) {
     if (!file) return;
 
     if (!file.type.startsWith("image/") && !file.name.toLowerCase().endsWith(".svg")) {
-      showToast("Invalid image file");
+      showToast("Unsupported file format. Please select an image.", "error");
       return;
     }
+
+showToast("Importing your image...", "info");
 
     const reader = new FileReader();
 
@@ -427,11 +431,19 @@ function AppContent({ showToast, toast }) {
 
         showToast("Image imported!", "success");
       };
+      img.onerror = () => {
+        showToast("Unable to process this image. Please try another file.", "error");
+      };
 
       img.src = ev.target.result;
     };
 
+    reader.onerror = () => {
+      showToast("Unable to read the selected image.", "error");
+    };
+    
     reader.readAsDataURL(file);
+    
   };
 
   const isPreview = !showGrid;
@@ -620,9 +632,11 @@ function App() {
       clearTimeout(toastTimeoutRef.current);
     }
 
+    const duration = type === "error" ? 6000 : 4000;
+
     toastTimeoutRef.current = setTimeout(() => {
       setToast(null);
-    }, 3000);
+    }, duration);
   }, []);
 
   return (
