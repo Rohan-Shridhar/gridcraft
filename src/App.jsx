@@ -682,15 +682,16 @@ function App() {
     setToast(null);
   }, []);
 
-  const showToast = useCallback((msg, type = "error") => {
+  const showToast = useCallback((msg, type = "info") => {
     const safeType = ["success", "error", "info", "warning"].includes(type)
       ? type
       : "info";
+
     const titles = {
-      success: "All done!",
+      success: "Completed successfully",
       error: "Something went wrong",
-      info: "Please wait",
-      warning: "Heads up",
+      info: "GridCraft notification",
+      warning: "Please take note",
     };
 
     setToast({
@@ -704,10 +705,13 @@ function App() {
       clearTimeout(toastTimeoutRef.current);
     }
 
+    // Keep important errors visible for longer than routine status messages.
+    const duration = safeType === "error" ? 6000 : safeType === "warning" ? 5000 : 4000;
+
     toastTimeoutRef.current = setTimeout(() => {
       setToast(null);
       toastTimeoutRef.current = null;
-    }, 4000);
+    }, duration);
   }, []);
 
   useEffect(() => {
