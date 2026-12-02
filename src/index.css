@@ -177,7 +177,7 @@ header {
   background: var(--menu-bg-color);
   color: var(--menu-text-color);
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16);
-  font-family: "Minecraft", "Courier New", monospace;
+  font-family: inherit;
 }
 
 .snaps-panel--collapsed {
@@ -430,7 +430,8 @@ header {
   border-radius: 4px;
   background: color-mix(in srgb, var(--footer-link-hover) 10%, transparent);
   color: var(--footer-link-hover);
-  font: 0.63rem "Minecraft", "Courier New", monospace;
+  font-size: 0.63rem;
+  font-family: inherit;
   cursor: url("/cursors/pointer.png"), pointer;
 }
 
@@ -716,7 +717,7 @@ header {
     radial-gradient(ellipse at 50% 42%, rgba(97, 218, 251, 0.055), transparent 55%),
     var(--bg-color);
   color: var(--text-color);
-  font-family: "Minecraft", "Courier New", monospace;
+  font-family: inherit;
 }
 
 .presentation-header {
@@ -829,7 +830,8 @@ header {
   border-radius: 6px;
   background: color-mix(in srgb, var(--menu-bg-color) 82%, transparent);
   color: var(--text-color);
-  font: 0.75rem "Minecraft", "Courier New", monospace;
+  font-size: 0.75rem;
+  font-family: inherit;
   cursor: url("/cursors/pointer.png"), pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -1740,7 +1742,7 @@ body.light-theme .contributor-card-avatar {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 
-  font-family: "Minecraft", "Courier New", monospace;
+  font-family: inherit;
   font-size: 0.72rem;
   line-height: 1.5;
 
@@ -1796,7 +1798,7 @@ body.light-theme .contributor-card-avatar {
   overflow-wrap: anywhere;
   word-break: normal;
   color: var(--footer-text-color);
-  font-family: "Minecraft", "Courier New", monospace;
+  font-family: inherit;
   font-size: 0.68rem;
   line-height: 1.55;
 }
@@ -2054,7 +2056,7 @@ body.light-theme {
   align-items: center;
   gap: 0.55rem;
   color: var(--accent);
-  font-family: "Minecraft", monospace;
+  font-family: inherit;
   font-size: 0.69rem;
   letter-spacing: 0.15em;
 }
@@ -2073,6 +2075,7 @@ body.light-theme {
 }
 
 .hero-content h1 {
+  font-family: "Minecraft", monospace;
   z-index: 1;
   margin: 0.9rem 0 0.6rem;
   font-size: clamp(3.2rem, 7vw, 6.4rem);
@@ -2478,7 +2481,7 @@ body.light-theme .grid-size-btn:hover:not(:disabled) {
   border: 1px solid var(--footer-link-hover);
   border-radius: 6px;
   color: var(--footer-link-hover);
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   text-decoration: none;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -3097,7 +3100,7 @@ body.light-theme .grid-size-btn:hover:not(:disabled) {
   border: 1px solid #444c56;
   border-radius: 6px;
   padding: 0.45rem 0.85rem;
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   font-size: 0.85rem;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease;
@@ -3193,7 +3196,7 @@ body.light-theme .account-badge-btn {
   z-index: 1000;
   padding: 0.5rem 0;
   color: var(--menu-text-color);
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   animation: fadeInDown 0.15s ease-out;
 }
 
@@ -3342,7 +3345,7 @@ body.light-theme .hero-cta-secondary:hover {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   animation: fadeIn 0.2s ease-in;
 }
 
@@ -3819,7 +3822,7 @@ body.light-theme .btn-open-album:hover {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   color: var(--menu-text-color);
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
   animation: modalScaleIn 0.15s ease-out;
 }
@@ -4052,7 +4055,7 @@ body.light-theme .btn-modal-secondary {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  font-family: "Minecraft", monospace, sans-serif;
+  font-family: inherit;
   animation: fadeIn 0.15s ease-out;
 }
 
