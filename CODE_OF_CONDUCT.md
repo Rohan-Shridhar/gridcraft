@@ -52,14 +52,17 @@ When contributing:
 
 ## 🚨 Reporting Issues
 
-If someone violates this Code of Conduct, report it to the maintainers privately.
+If someone violates this Code of Conduct, please report it privately to the
+maintainers by emailing **your-email@example.com**.
 
 Please include:
 - What happened
 - Relevant screenshots/logs if available
 - Any context that helps explain the situation
 
-All reports will be reviewed fairly and respectfully.
+All reports will be reviewed fairly and respectfully, and the maintainers will
+keep the reporter's identity confidential. Please do not post reports in public
+issues, pull requests, or discussions.
 
 ---
 
