@@ -53,7 +53,7 @@ When contributing:
 ## 🚨 Reporting Issues
 
 If someone violates this Code of Conduct, please report it privately to the
-maintainers by emailing **your-email@example.com**.
+maintainers by emailing **rohansm668@gmail.com**.
 
 Please include:
 - What happened
