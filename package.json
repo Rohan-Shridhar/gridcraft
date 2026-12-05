@@ -1,7 +1,7 @@
 {
   "name": "gridcraft",
   "version": "4.0.0",
-  "description": "![GitHub Issues or Pull Requests](https://img.shields.io/github/issues/rohan-shridhar/gridcraft)\r ![GitHub Issues or Pull Requests](https://img.shields.io/github/issues-pr/rohan-shridhar/gridcraft)",
+  "description": "Pixel art and collaboration workspace backed by each creator's GitHub artwork library",
   "main": "index.js",
   "scripts": {
     "test": "node --test src/*.test.mjs src/utils/*.test.mjs src/hooks/*.test.mjs server/tests/crypto.test.mjs",
@@ -17,9 +17,15 @@
     "type": "git",
     "url": "git+https://github.com/Rohan-Shridhar/gridcraft.git"
   },
-  "keywords": [],
+  "keywords": [
+    "pixel-art",
+    "react",
+    "github-app",
+    "canvas",
+    "collaboration"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "bugs": {
     "url": "https://github.com/Rohan-Shridhar/gridcraft/issues"
