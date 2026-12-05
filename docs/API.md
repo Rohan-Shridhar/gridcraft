@@ -15,7 +15,9 @@ requests. Forking copies an album folder into the current user's library.
 ## Authentication and health
 
 - `GET /api/v1/health` — application health and version.
-- `GET /api/v1/auth/github` — start GitHub OAuth.
+- `GET /api/v1/auth/github` — start GitHub OAuth (browser redirect).
+- `GET /api/v1/auth/github?format=json` — return `{ "url", "state" }` instead of
+  redirecting; also used when `Accept: application/json` is sent.
 - `GET /api/v1/auth/github/callback` — validate OAuth state, initialize the
   user's artwork library, and establish a session.
 - `GET /api/v1/auth/me` — current session profile.
@@ -24,28 +26,37 @@ requests. Forking copies an album folder into the current user's library.
 
 ## Albums and artwork files
 
+Path parameter `:repo` is the album folder slug inside the owner's
+`gridcraft-artworks` repository (not a separate GitHub repository name).
+
+Read endpoints that load GitHub tree/file content accept an optional
+`?branch=` query (or `branch` in the JSON body for writes) to select the
+library branch; when omitted, the repository default branch is used.
+
 - `GET /api/v1/albums?page=1&per_page=30` — list indexed albums; the current
   user's artwork repository is synchronized before listing.
 - `POST /api/v1/albums` — create an album folder and `album.json` in the user's
   artwork repository. Body: `{ "name": "...", "description": "..." }`.
-- `GET /api/v1/albums/:owner/:album` — fetch an album and its manifest.
-- `PATCH /api/v1/albums/:owner/:album` — update album metadata.
-- `DELETE /api/v1/albums/:owner/:album` — delete the album folder after
+- `GET /api/v1/albums/:owner/:repo` — fetch an album and its manifest.
+- `PATCH /api/v1/albums/:owner/:repo` — update album metadata.
+- `DELETE /api/v1/albums/:owner/:repo` — delete the album folder after
   confirmation with `{ "confirmName": "..." }`.
-- `GET /api/v1/albums/:owner/:album/tree` — album files and folders.
-- `GET /api/v1/albums/:owner/:album/commits` — recent GitHub commit history.
+- `GET /api/v1/albums/:owner/:repo/tree` — album files and folders.
+- `GET /api/v1/albums/:owner/:repo/commits` — recent GitHub commit history.
+- `POST /api/v1/albums/:owner/:repo/initialize` — re-run library/album index
+  initialization for an existing `gridcraft-artworks` setup.
 
 Story endpoints:
 
-- `GET|POST /api/v1/albums/:owner/:album/stories` — list or create Story folders.
-- `GET|PUT|DELETE /api/v1/albums/:owner/:album/stories/:storyId` — read,
+- `GET|POST /api/v1/albums/:owner/:repo/stories` — list or create Story folders.
+- `GET|PUT|DELETE /api/v1/albums/:owner/:repo/stories/:storyId` — read,
   update, or delete a Story manifest.
-- `POST /api/v1/albums/:owner/:album/stories/:storyId/frames` — add a frame.
-- `PATCH /api/v1/albums/:owner/:album/stories/:storyId/frames/order` — reorder
+- `POST /api/v1/albums/:owner/:repo/stories/:storyId/frames` — add a frame.
+- `PATCH /api/v1/albums/:owner/:repo/stories/:storyId/frames/order` — reorder
   frames.
 
 Artwork endpoints use the nested route
-`/api/v1/albums/:owner/:album/stories/:storyId/artworks`:
+`/api/v1/albums/:owner/:repo/stories/:storyId/artworks`:
 
 - `GET|POST` — list artworks in a Story or create an artwork JSON file.
 - `GET|PUT|PATCH|DELETE /:artworkId` — read, save, rename, or delete an artwork.
@@ -56,15 +67,15 @@ the album owner can modify its files.
 
 ## GridCraft Issues
 
-- `GET /api/v1/albums/:owner/:album/issues` — list with `state`, `author`,
+- `GET /api/v1/albums/:owner/:repo/issues` — list with `state`, `author`,
   `assignee`, comma-separated `labels`, text `q`, `page`, and `per_page`.
-- `POST /api/v1/albums/:owner/:album/issues` — create with `title`, optional
+- `POST /api/v1/albums/:owner/:repo/issues` — create with `title`, optional
   Markdown `body`, `labels`, and `assignees`.
-- `GET /api/v1/albums/:owner/:album/issues/:number?page=1` — issue plus a
+- `GET /api/v1/albums/:owner/:repo/issues/:number?page=1` — issue plus a
   paginated comments page.
-- `PATCH /api/v1/albums/:owner/:album/issues/:number` — update `title`, `body`,
+- `PATCH /api/v1/albums/:owner/:repo/issues/:number` — update `title`, `body`,
   or `state` (`open` or `closed`).
-- `POST /api/v1/albums/:owner/:album/issues/:number/comments` — add a comment
+- `POST /api/v1/albums/:owner/:repo/issues/:number/comments` — add a comment
   using `{ "body": "..." }`.
 
 The issue author or album owner may edit an issue. Any signed-in user may
@@ -72,18 +83,18 @@ comment.
 
 ## GridCraft Pull Requests
 
-- `GET /api/v1/albums/:owner/:album/pulls?state=open&page=1&per_page=20` — list
+- `GET /api/v1/albums/:owner/:repo/pulls?state=open&page=1&per_page=20` — list
   GridCraft pull requests associated with an album.
-- `POST /api/v1/albums/:owner/:album/pulls` — create a request with `title`,
+- `POST /api/v1/albums/:owner/:repo/pulls` — create a request with `title`,
   optional `body`, and source `headOwner` and `headAlbum` (or `head` as
   `owner/album`). The source album must belong to the submitting user.
-- `GET /api/v1/albums/:owner/:album/pulls/:number` — request details, file
+- `GET /api/v1/albums/:owner/:repo/pulls/:number` — request details, file
   changes, comments, and reviews.
-- `PATCH /api/v1/albums/:owner/:album/pulls/:number` — update title/body/state.
-- `POST /api/v1/albums/:owner/:album/pulls/:number/comments` — add a comment.
-- `POST /api/v1/albums/:owner/:album/pulls/:number/reviews` — submit
+- `PATCH /api/v1/albums/:owner/:repo/pulls/:number` — update title/body/state.
+- `POST /api/v1/albums/:owner/:repo/pulls/:number/comments` — add a comment.
+- `POST /api/v1/albums/:owner/:repo/pulls/:number/reviews` — submit
   `{ "event": "COMMENT|APPROVE|REQUEST_CHANGES", "body": "..." }`.
-- `PUT /api/v1/albums/:owner/:album/pulls/:number/merge` — merge proposed file
+- `PUT /api/v1/albums/:owner/:repo/pulls/:number/merge` — merge proposed file
   changes. Only the base album owner may merge; the service checks file
   snapshots and rejects stale changes.
 
@@ -92,12 +103,12 @@ underlying artwork-library files.
 
 ## Forks and branches
 
-- `POST /api/v1/albums/:owner/:album/forks` — copy an album and its contents
+- `POST /api/v1/albums/:owner/:repo/forks` — copy an album and its contents
   into the current user's `gridcraft-artworks` repository.
 - `GET /api/v1/forks?page=1&per_page=30` — list the current user's copied albums.
-- `/api/v1/albums/:owner/:album/branches` — branch operations against the
+- `/api/v1/albums/:owner/:repo/branches` — branch operations against the
   owner's shared artwork library.
-- `/api/v1/albums/:owner/:album/compare?base=...&head=...` — compare library
+- `/api/v1/albums/:owner/:repo/compare?base=...&head=...` — compare library
   branches.
 
 ## Errors
