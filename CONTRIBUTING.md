@@ -83,7 +83,9 @@ These run the unit tests, backend integration tests, and production frontend bui
 
 ```bash
 node --test --test-concurrency=1 server/tests/*.test.mjs
-``` For frontend-only work, `npm run dev:client` starts Vite separately; authentication and API-backed features still need the backend.
+```
+
+For frontend-only work, `npm run dev:client` starts Vite separately; authentication and API-backed features still need the backend.
 
 ---
 
@@ -121,7 +123,7 @@ When commenting on an issue to ask the admin to assign it to you:
 @Rohan-Shridhar, Could you assign this to me?
 
 @Rohan-Shridhar, I want to fix this bug by <*something*>, can you assign this to me??
-````
+```
 
 ---
 
