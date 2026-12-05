@@ -116,3 +116,21 @@ synchronous, and locks that outlast the timeout still fail.
 
 SQLite runtime data is stored in `server/data/` by default and is excluded from
 version control.
+
+## Deployment
+
+Production on Vercel uses this layout:
+
+1. **Static frontend** — Vite builds the React client into static assets served
+   as the site root.
+2. **Express API** — `api/index.js` exports the Express app created by
+   `server/src/app.js` as a Vercel serverless function.
+3. **Routing** — `vercel.json` rewrites `/api/*` to the `api` function and other
+   paths to `index.html` for client-side routing.
+
+On Vercel, SQLite defaults to `/tmp` (`GRIDCRAFT_DATABASE_PATH` or the built-in
+`/tmp/gridcraft.sqlite` path). That filesystem is ephemeral, so GridCraft
+issues, pull requests, comments, reviews, and the album index are **not
+durable** across cold starts or instance recycling in this deployment model.
+Artwork files remain durable in each creator's GitHub `gridcraft-artworks`
+repository.
