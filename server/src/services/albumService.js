@@ -283,6 +283,33 @@ export class AlbumService {
     }
   }
 
+  /**
+   * Resolve an album from SQLite, rehydrating the GitHub index when the local
+   * store is empty (common on Vercel where /tmp SQLite is ephemeral).
+   */
+  async #resolveAlbum(accessToken, owner, slug) {
+    let album = this.store.getAlbum(owner, slug);
+    let rootRepo = null;
+    if (!album) {
+      rootRepo = await this.#getRepository(accessToken, owner);
+      if (rootRepo.owner?.id && rootRepo.owner?.login) {
+        await this.#syncUserAlbums(
+          accessToken,
+          {
+            id: rootRepo.owner.id,
+            login: rootRepo.owner.login,
+            name: rootRepo.owner.name || rootRepo.owner.login,
+            avatarUrl: rootRepo.owner.avatar_url,
+            htmlUrl: rootRepo.owner.html_url,
+          },
+          rootRepo
+        );
+        album = this.store.getAlbum(owner, slug);
+      }
+    }
+    return { album, rootRepo };
+  }
+
   async listAlbums(accessToken, { page = 1, perPage = 30, user } = {}) {
     if (user?.id && user.login) {
       const repository = await this.#ensureRepository(accessToken, user);
@@ -458,25 +485,7 @@ export class AlbumService {
   }
 
   async getAlbum(accessToken, owner, slug) {
-    let album = this.store.getAlbum(owner, slug);
-    let rootRepo;
-    if (!album) {
-      rootRepo = await this.#getRepository(accessToken, owner);
-      if (rootRepo.owner?.id && rootRepo.owner?.login) {
-        await this.#syncUserAlbums(
-          accessToken,
-          {
-            id: rootRepo.owner.id,
-            login: rootRepo.owner.login,
-            name: rootRepo.owner.name || rootRepo.owner.login,
-            avatarUrl: rootRepo.owner.avatar_url,
-            htmlUrl: rootRepo.owner.html_url,
-          },
-          rootRepo
-        );
-        album = this.store.getAlbum(owner, slug);
-      }
-    }
+    let { album, rootRepo } = await this.#resolveAlbum(accessToken, owner, slug);
     if (!album) {
       const error = new Error("Album was not found in GridCraft.");
       error.status = 404;
@@ -503,14 +512,14 @@ export class AlbumService {
   async updateAlbum(accessToken, user, owner, slug, inputData) {
     this.#requireOwner(user, owner);
     const validated = UpdateAlbumSchema.parse(inputData);
-    const album = this.store.getAlbum(owner, slug);
+    let { album, rootRepo } = await this.#resolveAlbum(accessToken, owner, slug);
     if (!album) {
       const error = new Error("Album was not found in GridCraft.");
       error.status = 404;
       throw error;
     }
     const filePath = `${albumPath(album.slug)}/album.json`;
-    const rootRepo = await this.#getRepository(accessToken, owner);
+    rootRepo ||= await this.#getRepository(accessToken, owner);
     const branch = rootRepo.default_branch || "master";
     const file = await this.#readFile(accessToken, owner, filePath, branch);
     const currentManifest = parseManifestFile(file, filePath);
@@ -542,7 +551,8 @@ export class AlbumService {
 
   async deleteAlbum(accessToken, user, owner, slug, confirmName) {
     this.#requireOwner(user, owner);
-    const album = this.store.getAlbum(owner, slug);
+    // Rehydrate from GitHub when SQLite lost the index (Vercel /tmp cold start).
+    let { album, rootRepo } = await this.#resolveAlbum(accessToken, owner, slug);
     if (!album) {
       const error = new Error("Album was not found in GridCraft.");
       error.status = 404;
@@ -553,7 +563,7 @@ export class AlbumService {
       error.status = 400;
       throw error;
     }
-    const rootRepo = await this.#getRepository(accessToken, owner);
+    rootRepo ||= await this.#getRepository(accessToken, owner);
     const branch = rootRepo.default_branch || "master";
     const tree = await this.getTree(accessToken, owner, slug, branch);
     for (const item of tree.sort((left, right) => right.path.length - left.path.length)) {
