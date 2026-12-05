@@ -32,6 +32,22 @@ flowchart TD
   F -->|No| H[Conflict: reload or save as new name]
   G --> I[Update local version / history]
   H --> D
+## Sign-in sequence
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant Express as Express API
+  participant GitHub
+
+  Browser->>Express: GET /api/v1/auth/github
+  Express->>Browser: Set OAuth state cookie + redirect
+  Browser->>GitHub: Authorize gridcraft-auth
+  GitHub->>Express: GET /auth/github/callback?code&state
+  Express->>GitHub: Exchange code for access token
+  Express->>Express: Encrypt token AES-256-GCM into HttpOnly session
+  Express->>GitHub: Ensure gridcraft-artworks library access
+  Express->>Browser: Redirect to frontend with session cookie
 ```
 
 ## Artwork library layout
