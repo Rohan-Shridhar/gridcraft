@@ -19,6 +19,21 @@ records are application data in SQLite; creating or reviewing a GridCraft issue
 or pull request does not create a GitHub issue or pull request. Forking copies
 an album folder into the current user's `gridcraft-artworks` repository.
 
+## Save artwork activity
+
+```mermaid
+flowchart TD
+  A[Open album Story artwork] --> B{Signed in?}
+  B -->|No| C[Draw locally / export PNG]
+  B -->|Yes| D[Edit pixels on canvas]
+  D --> E[Save to GitHub]
+  E --> F{File SHA still current?}
+  F -->|Yes| G[Commit JSON to gridcraft-artworks]
+  F -->|No| H[Conflict: reload or save as new name]
+  G --> I[Update local version / history]
+  H --> D
+```
+
 ## Artwork library layout
 
 Each user has one public `gridcraft-artworks` repository. Album folders are
