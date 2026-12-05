@@ -53,7 +53,10 @@ When contributing:
 ## 🚨 Reporting Issues
 
 If someone violates this Code of Conduct, please report it privately to the
-maintainers by emailing **rohansm668@gmail.com**.
+maintainers by emailing **rohansm668@gmail.com**, or (for security-related
+concerns) via a
+[GitHub private security advisory](https://github.com/Rohan-Shridhar/gridcraft/security/advisories/new).
+See [SECURITY.md](SECURITY.md) for vulnerability reporting details.
 
 Please include:
 - What happened
