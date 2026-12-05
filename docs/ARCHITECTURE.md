@@ -19,6 +19,24 @@ records are application data in SQLite; creating or reviewing a GridCraft issue
 or pull request does not create a GitHub issue or pull request. Forking copies
 an album folder into the current user's `gridcraft-artworks` repository.
 
+## Sign-in sequence
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant Express as Express API
+  participant GitHub
+
+  Browser->>Express: GET /api/v1/auth/github
+  Express->>Browser: Set OAuth state cookie + redirect
+  Browser->>GitHub: Authorize gridcraft-auth
+  GitHub->>Express: GET /auth/github/callback?code&state
+  Express->>GitHub: Exchange code for access token
+  Express->>Express: Encrypt token AES-256-GCM into HttpOnly session
+  Express->>GitHub: Ensure gridcraft-artworks library access
+  Express->>Browser: Redirect to frontend with session cookie
+```
+
 ## Artwork library layout
 
 Each user has one public `gridcraft-artworks` repository. Album folders are
