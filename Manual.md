@@ -203,3 +203,28 @@ history or Story timing.
 GridCraft stores collaboration records in its own application database. GitHub
 stores the artwork library's files and commit history; it does not receive a
 matching GitHub issue or pull request.
+
+### Sign-in setup problems
+
+After signing in, GridCraft may show a setup banner with one of these codes.
+Use the matching steps, then select **Retry** (or sign in again). For full
+setup instructions, see [GitHub App Setup](docs/GITHUB_APP_SETUP.md).
+
+#### `LIBRARY_SETUP_REQUIRED`
+
+Your artwork library is missing or cannot be created. Create a **public**
+GitHub repository named `gridcraft-artworks` with a README on your account,
+install the `gridcraft-auth` GitHub App on that repository, then retry.
+
+#### `APP_NOT_INSTALLED`
+
+The repository exists, but `gridcraft-auth` is not installed on it. Open the
+install link from the banner (or
+[install gridcraft-auth](https://github.com/apps/gridcraft-auth/installations/new)),
+select your `gridcraft-artworks` repository, then retry.
+
+#### `APP_PERMISSION_DENIED`
+
+`gridcraft-auth` is installed but lacks **Contents: Read and write** on
+`gridcraft-artworks`. Open the app's installation settings, accept any pending
+permission update, confirm Contents access on that repository, then retry.
