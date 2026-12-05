@@ -35,7 +35,6 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@octokit/rest": "^22.0.1",
     "@vercel/analytics": "^2.0.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
