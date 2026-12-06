@@ -197,4 +197,72 @@ describe("Album folder metadata", () => {
       store.close();
     }
   });
+
+  it("rehydrates the album index from GitHub before delete when SQLite is empty", async () => {
+    const user = { id: 42, login: "Rohan-Shridhar", name: "Rohan" };
+    const store = new AppStore(":memory:");
+    const manifest = {
+      format: "gridcraft-album",
+      schemaVersion: 1,
+      id: "sample",
+      name: "Sample",
+      description: "Demo album",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      createdWith: { name: "GridCraft", version: "4.0.0" },
+    };
+    const deletedPaths = [];
+    const service = new AlbumService(async (url, options = {}) => {
+      const requestUrl = new URL(url);
+      const method = (options.method || "GET").toUpperCase();
+      if (requestUrl.pathname === "/repos/Rohan-Shridhar/gridcraft-artworks") {
+        return response({
+          default_branch: "main",
+          private: false,
+          owner: {
+            id: 42,
+            login: "Rohan-Shridhar",
+            name: "Rohan",
+            avatar_url: "avatar",
+            html_url: "profile",
+          },
+        });
+      }
+      if (requestUrl.pathname.endsWith("/git/trees/main")) {
+        return response({
+          truncated: false,
+          tree: [
+            { type: "blob", path: "sample/album.json", sha: "tree-sha", mode: "100644", size: 10 },
+          ],
+        });
+      }
+      if (requestUrl.pathname.endsWith("/contents/sample/album.json") && method === "GET") {
+        return response({
+          content: Buffer.from(JSON.stringify(manifest)).toString("base64"),
+          sha: "file-sha",
+        });
+      }
+      if (requestUrl.pathname.endsWith("/contents/sample/album.json") && method === "DELETE") {
+        deletedPaths.push("sample/album.json");
+        return response({ commit: { sha: "deleted" } });
+      }
+      throw new Error(`Unexpected request: ${method} ${requestUrl}`);
+    }, store);
+
+    try {
+      assert.equal(store.getAlbum("Rohan-Shridhar", "sample"), null);
+      const result = await service.deleteAlbum(
+        "token",
+        user,
+        "Rohan-Shridhar",
+        "sample",
+        "sample"
+      );
+      assert.equal(result.success, true);
+      assert.deepEqual(deletedPaths, ["sample/album.json"]);
+      assert.equal(store.getAlbum("Rohan-Shridhar", "sample"), null);
+    } finally {
+      store.close();
+    }
+  });
 });
