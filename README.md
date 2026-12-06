@@ -2,7 +2,9 @@
 **Current release:** `v4.0.0`\
 **Platform direction:** A visual art and collaboration workspace backed by each creator's GitHub artwork library.
 
-GridCraft stores each creator's work in one public `gridcraft-artworks` repository. A folder represents an album, a nested folder represents a Story, and JSON files inside a Story represent editable canvas artwork. GridCraft stores its own issues, pull requests, comments, and reviews; these are not GitHub Issues or Pull Requests.
+GridCraft stores each creator's work in one public `gridcraft-artworks` repository. A folder represents an album, a nested folder represents a Story, and JSON files inside a Story represent editable canvas artwork. GridCraft stores its own issues, pull requests, comments, and reviews in its database; these are not GitHub Issues or Pull Requests.
+
+> **Upgrading from v3.x?** v4.0.0 replaces the repository-per-album model used in v3.5–v3.11. Albums are now folders inside your single `gridcraft-artworks` repository rather than separate GitHub repositories, and GridCraft issues and pull requests no longer use GitHub's. See the [Changelog](CHANGELOG.md) for details.
 
 ---
 
@@ -24,9 +26,9 @@ See the [user manual and FAQ](Manual.md) for drawing tools, saving, and troubles
 
 ## Storage and collaboration
 
-- **One artwork library per creator** — signing in initializes `gridcraft-artworks`; albums are folders within that repository.
+- **One artwork library per creator** — each creator has a single public `gridcraft-artworks` repository; albums are folders within it. On first sign-in GridCraft adds its library structure to that repository.
 - **Album → Story → artwork** — Story folders and JSON canvas artwork are nested under the album folder; saves update GitHub files with stale-write protection.
-- **GridCraft Issues and Pull Requests** — collaboration records, comments, and reviews are stored by GridCraft, independently from GitHub's issue and pull-request features.
+- **GridCraft Issues and Pull Requests** — collaboration records, comments, and reviews are stored by GridCraft in SQLite, independently from GitHub's issue and pull-request features. Creating or reviewing one does not create anything on GitHub.
 - **Album forks** — copy an album folder and all of its contents into the current creator's artwork library.
 - **Version history** — GitHub provides file storage, commit history, and optional branch workflows.
 
@@ -34,11 +36,11 @@ See the [user manual and FAQ](Manual.md) for drawing tools, saving, and troubles
 
 ## Before you sign in
 
-Before signing in with GitHub, make sure your artwork library is set up:
+GridCraft does not create your artwork repository for you. Before signing in with GitHub, set up your library:
 
-1. Create a public GitHub repository named `gridcraft-artworks`.
+1. Create a **public** GitHub repository named `gridcraft-artworks`.
 2. Add a `README.md` file to the repository.
-3. Install the gridcraft-auth GitHub App on your `gridcraft-artworks` repository.
+3. Install the `gridcraft-auth` GitHub App on your `gridcraft-artworks` repository and accept its permissions: **Contents** (read and write) and **Metadata** (read-only). GitHub Issues and Pull Requests permissions are not needed.
 
 For detailed instructions, see the [GitHub App Setup Guide](docs/GITHUB_APP_SETUP.md).
 
@@ -51,17 +53,19 @@ For detailed instructions, see the [GitHub App Setup Guide](docs/GITHUB_APP_SETU
 - **Full RGB Color Support** - Choose any color using an intuitive RGB color picker
 - **Drawing Tools** - Paint brush, eraser, flood fill, transparent fill, and clear canvas
 - **History & Undo/Redo** - Keep up to 15 history steps
+- **Artwork library** - Create, rename, delete, and save artwork to GitHub with commit history and conflict handling when the remote file has changed
 - **Album Stories** - Create and play sequences of repository artworks, set timing/looping, and export animated GIFs
 - **Branch collaboration** - Keep alternate artwork versions in GitHub branches
-- **Issues and pull requests** - Track feedback and propose album changes inside GridCraft
+- **Issues and pull requests** - Track feedback and propose album changes inside GridCraft, with comments and reviews
+- **Album forks** - Copy an album into your own artwork library
 - **Export & Import** - Download artwork as PNG or import images/SVGs onto the canvas
-- **Dual Themes** - Dark and light mode toggle
+- **Dual Themes** - Dark and light mode toggle, remembered in your browser
 
 ---
 
 ## Keyboard Shortcuts
 
-Shortcuts work while the drawing grid is visible:
+Shortcuts work while the drawing grid is visible and focus is not in a text field. In preview they show a "Can't edit while preview" notice.
 
 | Action | Shortcut |
 | --- | --- |
@@ -73,9 +77,13 @@ Shortcuts work while the drawing grid is visible:
 | Clear canvas | `D` |
 | Eraser | `E` |
 
+When editing a saved artwork inside an album, undo/redo and the `A`, `B`, and `E` tool shortcuts are available.
+
 ---
 
 ## Getting Started
+
+**Requirements:** Node.js 24.x
 
 ### 1. Install dependencies
 
@@ -91,7 +99,13 @@ Copy the example environment configuration:
 cp .env.example .env
 ```
 
-Add your `gridcraft-auth` GitHub App credentials (`GITHUB_APP_ID`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_PRIVATE_KEY`).
+Fill in the `gridcraft-auth` GitHub App OAuth credentials (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`) and two distinct secrets, `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY`:
+
+```bash
+openssl rand -hex 32   # run twice, once for each secret
+```
+
+In development the secrets fall back to built-in values, but production refuses to start unless both are set, distinct, and at least 32 characters. `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, and `GITHUB_WEBHOOK_SECRET` are not used by the current release. GridCraft stores its album index, issues, and pull requests in SQLite; set `GRIDCRAFT_DATABASE_PATH` to change the file location (default `server/data/gridcraft.sqlite`). See [Environment variables](docs/ENVIRONMENT.md) for the full list.
 
 ### 3. Run development servers
 
@@ -106,8 +120,9 @@ This starts:
 ### 4. Run tests
 
 ```bash
-npm test            # Run unit tests
-npm run test:server # Run backend integration tests
+npm test             # Client unit tests and crypto tests
+npm run test:client  # Client unit tests only
+npm run test:server  # Backend integration tests
 ```
 
 ---
@@ -119,7 +134,16 @@ npm run test:server # Run backend integration tests
 - [Architecture](docs/ARCHITECTURE.md) — High-level architecture, security, and session design
 - [API Reference](docs/API.md) — Backend endpoints and response models
 - [GitHub App Setup](docs/GITHUB_APP_SETUP.md) — Guide to configuring the `gridcraft-auth` app
+- [Environment Variables](docs/ENVIRONMENT.md) — Required variables, production secret rules, and the database path
 - [User Manual](Manual.md) — Step-by-step editor guide
+
+---
+
+## Contributing and security
+
+- [Contributing guide](CONTRIBUTING.md) — branch naming, setup, and pull request expectations
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md) — only the 4.x line is supported; report vulnerabilities privately
 
 ---
 
