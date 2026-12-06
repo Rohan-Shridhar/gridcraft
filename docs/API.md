@@ -113,6 +113,19 @@ underlying artwork-library files.
 
 ## Errors
 
-Errors use `{ "error": { "code": "...", "message": "..." } }`. Stale GitHub
-file writes return `409 CONFLICT`; invalid payloads return `400`; authorization
-failures return `401` or `403`; missing albums or records return `404`.
+Errors use `{ "error": { "code": "...", "message": "..." } }`. Setup-related
+codes may also include `installUrl` (link to install or update
+`gridcraft-auth`).
+
+| Code | HTTP status | Meaning |
+| --- | --- | --- |
+| `CONFLICT` | 409 | Stale GitHub file write (SHA mismatch) or merge conflict. |
+| `VALIDATION_ERROR` | 400 | Invalid payload or Zod/schema validation failure. |
+| `PAYLOAD_TOO_LARGE` | 413 | Request body exceeds the 2 MB limit. |
+| `RATE_LIMITED` | 429 (or 403 when GitHub rate-limit remaining is 0) | GitHub API rate limit exceeded. |
+| `LIBRARY_SETUP_REQUIRED` | 409 | Artwork library missing or cannot be created; create public `gridcraft-artworks` and install the App. Includes `installUrl`. |
+| `APP_NOT_INSTALLED` | 403 | `gridcraft-auth` is not installed on `gridcraft-artworks`. Includes `installUrl`. |
+| `APP_PERMISSION_DENIED` | 403 | App lacks Contents read/write (or a permission update is pending). Includes `installUrl`. |
+
+Other common statuses: `401` unauthorized, `403` forbidden, `404` not found,
+`500` internal error.
