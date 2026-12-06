@@ -50,23 +50,10 @@ refresh support is implemented.
 
 ## 3. Environment Variables Configuration
 
-In your local `.env` file (never commit this file):
-
-```env
-NODE_ENV=development
-PORT=4000
-FRONTEND_URL=http://localhost:5173
-BACKEND_URL=http://localhost:4000
-
-GITHUB_APP_ID=your_app_id
-GITHUB_APP_SLUG=gridcraft-auth
-GITHUB_CLIENT_ID=your_client_id
-GITHUB_CLIENT_SECRET=your_client_secret
-GITHUB_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----"
-
-SESSION_SECRET=use_a_random_32_byte_secret_here
-TOKEN_ENCRYPTION_KEY=use_a_random_32_byte_secret_here
-```
+Copy `.env.example` to `.env` and fill in the GitHub App OAuth values plus
+distinct `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY` values. See
+[ENVIRONMENT.md](ENVIRONMENT.md) for the full variable table, production secret
+rules, and which fields are unused.
 
 ---
 
