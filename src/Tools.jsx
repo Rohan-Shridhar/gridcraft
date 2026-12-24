@@ -141,7 +141,7 @@ function Tools({
                 className={`tool-btn${!isEraser && !isFill && !isPreview ? " tool-btn--active" : ""}${isPreview ? " tool-btn--disabled" : ""}`}
                 onClick={handleBrush}
                 aria-label="Paint brush"
-                aria-pressed={!isEraser && !isFill}
+                aria-pressed={!isEraser && !isFill && !isPreview}
                 disabled={isPreview}
                 title={previewTitle ?? "Paint brush (A)"}
             >
@@ -159,7 +159,7 @@ function Tools({
                 disabled={isPreview}
                 title={previewTitle ?? "Fill transparent cells (C)"}
             >
-                <i className="fa-brands fa-flipboard"></i>
+                <i className="fa-solid fa-fill"></i>
 
             </button>
 

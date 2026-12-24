@@ -18,7 +18,7 @@ function Header({
           className="site-brand"
           href="/"
           onClick={(e) => {
-            if (activeView === "dashboard") {
+            if (activeView !== "editor") {
               e.preventDefault();
               setActiveView("editor");
             }
@@ -48,7 +48,7 @@ function Header({
             </button>
           )}
 
-          <a href="#community">Contributors</a>
+          {activeView === "editor" && <a href="#community">Contributors</a>}
           <a
             href="https://github.com/Rohan-Shridhar/gridcraft"
             target="_blank"

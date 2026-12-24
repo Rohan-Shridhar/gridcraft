@@ -77,14 +77,14 @@ function Grid({
         style={{
           position: "absolute",
           right: "2rem",
-          bottom: "0.35rem",
+          bottom: "-1.35rem",
           zIndex: 2,
-          padding: "0.15rem 0.45rem",
+          padding: "0.1rem 0.4rem",
           borderRadius: "4px",
-          background: "var(--grid-bg-color)",
+          background: "transparent",
           color: "var(--grid-text-color)",
-          fontSize: "0.75rem",
-          opacity: 0.85,
+          fontSize: "0.72rem",
+          opacity: 0.75,
           pointerEvents: "none",
         }}
       >

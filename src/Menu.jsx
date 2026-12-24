@@ -38,12 +38,13 @@ function Menu({ downloadImage, onImport, isExporting = false, disabled = false }
                     onClick={downloadImage}
                     disabled={exportDisabled}
                     aria-busy={isExporting}
+                    aria-label={isExporting ? "Exporting PNG" : "Export PNG"}
                     title={isExporting ? "Exporting…" : "Export"}
                 >
                     <i className={`fa-solid ${isExporting ? "fa-spinner fa-spin" : "fa-upload"}`}></i>
                 </button>
 
-                <button className="menu-btn" onClick={onImport} disabled={disabled} title="Import">
+                <button className="menu-btn" onClick={onImport} disabled={disabled} aria-label="Import image" title="Import">
                     <i className="fa-solid fa-download"></i>
                 </button>
 
@@ -59,6 +60,7 @@ function Menu({ downloadImage, onImport, isExporting = false, disabled = false }
                 <button
                     className="menu-btn"
                     onClick={() => openLink("https://github.com/Rohan-Shridhar/gridcraft/blob/main/Manual.md")}
+                    aria-label="Open manual"
                     title="Check out manual"
                 >
                     <i className="fa-solid fa-book"></i>
@@ -67,6 +69,7 @@ function Menu({ downloadImage, onImport, isExporting = false, disabled = false }
                 <button
                     className="menu-btn"
                     onClick={() => openLink("https://github.com/Rohan-Shridhar/gridcraft")}
+                    aria-label="Open GitHub repository"
                     title="Github"
                 >
                     <i className="fab fa-github"></i>
