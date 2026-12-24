@@ -1,0 +1,7 @@
+{
+  "name": "gridcraft-server-nest",
+  "private": true,
+  "version": "4.0.0",
+  "description": "NestJS implementation of the GridCraft API (port of server/)",
+  "type": "commonjs"
+}
