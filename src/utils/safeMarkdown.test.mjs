@@ -36,3 +36,16 @@ it("restores inline code spans inside link labels and avoids matching emphasis a
   const bulletListAndMath = renderSafeMarkdown("* first item\r\n* second item\r\n2 * 3 * 4");
   assert.equal(bulletListAndMath, "* first item<br />* second item<br />2 * 3 * 4");
 });
+
+it("handles empty inputs, data/vbscript URLs, and sentinel characters safely", () => {
+  assert.equal(renderSafeMarkdown(""), "");
+  assert.equal(renderSafeMarkdown(null), "");
+  assert.equal(renderSafeMarkdown(undefined), "");
+
+  const badSchemes = renderSafeMarkdown("[a](data:text/html,<script>1</script>) [b](vbscript:msgbox(1))");
+  assert.doesNotMatch(badSchemes, /href="/i);
+  assert.match(badSchemes, /&lt;script&gt;/);
+
+  const withSentinel = renderSafeMarkdown("\uE0000\uE000 `ok`");
+  assert.equal(withSentinel, "\uE0000\uE000 <code>ok</code>");
+});
