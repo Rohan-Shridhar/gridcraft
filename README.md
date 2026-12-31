@@ -130,6 +130,10 @@ See [server-nest/README.md](server-nest/README.md) for NestJS-specific build, st
 ### 4. Run tests
 
 ```bash
+npm test             # Client unit tests and crypto tests
+npm run test:client  # Client unit tests only
+npm run test:server  # Backend integration tests
+npm run test:server:nest  # Build and run NestJS parity tests
 npm test                                               # Client unit tests + server crypto tests
 npm run test:client                                    # Client unit tests only
 npm run test:server                                    # Express backend integration tests
@@ -139,6 +143,10 @@ npm run test:server:nest                               # NestJS vs. Express pari
 
 ### Troubleshooting
 
+- **Wrong Node.js version:** Ensure `node -v` is **24.x** (matching `"engines"` in `package.json`).
+- **Missing or invalid `.env` values:** Confirm `.env` exists and that `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY` are distinct 32+ character strings in production.
+- **Port already in use (`4000` or `5173`):** Stop the other process using that port before running `npm run dev`.
+- **SQLite database path errors:** Verify the parent directory of `GRIDCRAFT_DATABASE_PATH` (default `server/data/gridcraft.sqlite`) exists and is writable.
 - **Missing `node:sqlite` or engine errors:** Confirm you are running Node.js 24.x (`node -v`), as the backend relies on the built-in `node:sqlite` module.
 - **`database is locked` during `npm run test:server`:** Re-run the backend integration tests serially with `node --test --test-concurrency=1 server/tests/*.test.mjs`.
 - **Blank page or broken `/api` requests:** Open `http://localhost:5173` while `npm run dev` is running rather than opening `index.html` directly. If you run `npm run dev:client` alone, authentication and API-backed features still require the backend.
