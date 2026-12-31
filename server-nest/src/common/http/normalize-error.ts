@@ -1,5 +1,6 @@
 import { HttpException } from "@nestjs/common";
 import { config } from "../../config/env";
+import { validationMessage } from "../../utils/validationMessage";
 
 export interface NormalizedErrorBody {
   error: {
@@ -73,7 +74,7 @@ export function normalizeError(
   if (isBodyTooLarge) {
     message = BODY_TOO_LARGE_MESSAGE;
   } else if (isZod) {
-    message = firstMessage(errObj.issues?.[0]?.message) || FALLBACK_MESSAGE;
+    message = validationMessage(errObj);
   } else if (nestRouteNotFound) {
     code = "NOT_FOUND";
     message = `Resource not found: ${ctx.method} ${ctx.path}`;

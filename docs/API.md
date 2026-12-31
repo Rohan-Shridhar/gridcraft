@@ -122,6 +122,22 @@ Errors use `{ "error": { "code": "...", "message": "..." } }`. Setup-related
 codes may also include `installUrl` (link to install or update
 `gridcraft-auth`).
 
+For schema validation errors, the message identifies the first invalid field.
+Array positions start at zero. For example, if the second Story frame lasts
+only 10 ms, the API returns HTTP 400 with the following body.
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "frames[1].durationMs must be at least 20."
+  }
+}
+```
+
+Malformed JSON returns HTTP 400 with code `REQUEST_FAILED` and the message
+`Request body must be valid JSON.`
+
 | Code | HTTP status | Meaning |
 | --- | --- | --- |
 | `CONFLICT` | 409 | Stale GitHub file write (SHA mismatch) or merge conflict. |

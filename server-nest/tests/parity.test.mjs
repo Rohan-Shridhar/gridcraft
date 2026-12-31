@@ -192,6 +192,19 @@ describe("Express ⇄ Nest parity", () => {
     }
   });
 
+  it("returns the same public error for malformed JSON on both servers", async () => {
+    for (const app of [oldApp, nestApp.getHttpServer()]) {
+      const res = await request(app)
+        .post("/api/v1/albums")
+        .set("Content-Type", "application/json")
+        .send('{"name": invalid}');
+      assert.equal(res.status, 400);
+      assert.deepEqual(res.body, {
+        error: { code: "REQUEST_FAILED", message: "Request body must be valid JSON." },
+      });
+    }
+  });
+
   it("POST /api/v1/albums rejects bodies over 2 MB with PAYLOAD_TOO_LARGE", async () => {
     const [legacy, nest] = await Promise.all([
       snapshot(oldApp, { method: "post", path: "/api/v1/albums" }, OVERSIZED),
