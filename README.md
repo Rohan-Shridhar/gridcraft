@@ -67,17 +67,21 @@ For detailed instructions, see the [GitHub App Setup Guide](docs/GITHUB_APP_SETU
 
 Shortcuts work while the drawing grid is visible and focus is not in a text field. In preview they show a "Can't edit while preview" notice.
 
-| Action | Shortcut |
-| --- | --- |
-| Undo | `Ctrl/Cmd + Z` |
-| Redo | `Ctrl/Cmd + Shift + Z` or `Ctrl/Cmd + Y` |
-| Paint brush | `A` |
-| Fill enclosed cells | `B` |
-| Fill transparent cells | `C` |
-| Clear canvas | `D` |
-| Eraser | `E` |
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Undo | `Ctrl + Z` | `Cmd + Z` |
+| Redo | `Ctrl + Shift + Z` or `Ctrl + Y` | `Cmd + Shift + Z` or `Cmd + Y` |
+| Paint brush | `A` | `A` |
+| Fill enclosed cells | `B` | `B` |
+| Fill transparent cells | `C` | `C` |
+| Clear canvas | `D` | `D` |
+| Eraser | `E` | `E` |
+| Move between grid cells | Arrow keys | Arrow keys |
+| Start or end of the current row | `Home` or `End` | `Home` or `End` |
+| First or last canvas cell | `Ctrl + Home` or `Ctrl + End` | `Control + Home` or `Control + End` |
+| Apply the selected tool | `Enter` or `Space` | `Enter` or `Space` |
 
-When editing a saved artwork inside an album, undo/redo and the `A`, `B`, and `E` tool shortcuts are available.
+When editing a saved artwork inside an album, undo/redo and the `A`, `B`, and `E` tool shortcuts are available. The [user manual](Manual.md#keyboard-shortcuts) explains grid navigation in more detail.
 
 ---
 
