@@ -33,12 +33,12 @@ draw with the paint brush.
 
 ### Draw with a keyboard
 
-Tab to the canvas, then use the arrow keys to move between cells. Home and End
-move to the start and end of the current row; Control+Home and Control+End move
-to the first and last canvas cells. Press Enter or Space to apply the selected
-brush, eraser, or fill tool. Cell labels expose the row, column, and current
-color. The canvas uses one Tab stop, so Tab can move onward to the toolbar.
-Preview mode exposes the artwork as an image and disables canvas editing.
+Tab to the canvas, then use the arrow keys to move between cells. Press Enter or
+Space to apply the selected brush, eraser, or fill tool. Cell labels expose the
+row, column, and current color. See [Keyboard shortcuts](#keyboard-shortcuts)
+for the full list, including the keys that jump to the start or end of a row
+and to the first or last canvas cell. Preview mode exposes the artwork as an
+image and disables canvas editing.
 
 ## Choose a grid size
 
@@ -72,19 +72,40 @@ remain available.
 
 GridCraft keeps up to 15 recent canvas changes for undo and redo.
 
-### Keyboard shortcuts
+## Keyboard shortcuts
 
-| Action | Shortcut |
-| --- | --- |
-| Undo | `Ctrl/Cmd + Z` |
-| Redo | `Ctrl/Cmd + Shift + Z` or `Ctrl/Cmd + Y` |
-| Paint brush | `A` |
-| Eraser | `E` |
-| Fill tool | `B` |
-| Fill transparent cells | `C` |
-| Clear canvas | `D` |
+Shortcuts work while the drawing grid is visible and focus is not in a text
+field. The keyboard button in the top menu opens the same list inside the app.
 
-Clearing the canvas with the shortcut also asks for confirmation.
+### Editing
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Undo | `Ctrl + Z` | `Cmd + Z` |
+| Redo | `Ctrl + Shift + Z` or `Ctrl + Y` | `Cmd + Shift + Z` or `Cmd + Y` |
+| Paint brush | `A` | `A` |
+| Eraser | `E` | `E` |
+| Fill tool | `B` | `B` |
+| Fill transparent cells | `C` | `C` |
+| Clear canvas | `D` | `D` |
+
+Clearing the canvas with the shortcut also asks for confirmation. When editing a
+saved artwork inside an album, undo, redo, and the `A`, `B`, and `E` tool
+shortcuts are available.
+
+### Grid navigation
+
+| Action | Windows / Linux | macOS |
+| --- | --- | --- |
+| Move between cells | Arrow keys | Arrow keys |
+| Start or end of the current row | `Home` or `End` | `Home` or `End` |
+| First or last canvas cell | `Ctrl + Home` or `Ctrl + End` | `Control + Home` or `Control + End` |
+| Apply the selected tool | `Enter` or `Space` | `Enter` or `Space` |
+
+Press Tab until a cell is selected to start moving around the grid. The canvas
+uses one Tab stop, so Tab then moves onward to the toolbar. On Mac keyboards
+without `Home` and `End` keys, use `Fn + Left Arrow` and `Fn + Right Arrow`. In
+preview, editing and grid navigation shortcuts are disabled.
 
 ## Import an image
 
