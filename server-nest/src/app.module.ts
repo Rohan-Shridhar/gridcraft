@@ -1,8 +1,9 @@
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from "@nestjs/common";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import { json, urlencoded } from "express";
+import { json, urlencoded, type RequestHandler } from "express";
 import { config } from "./config/env";
+import { apiError } from "./common/http/api-error";
 import { RequestLoggerMiddleware } from "./common/middleware/request-logger.middleware";
 import { SessionMiddleware } from "./common/middleware/session.middleware";
 import { AuthScopeMiddleware } from "./common/middleware/auth-scope.middleware";
@@ -16,6 +17,17 @@ import { BranchesModule } from "./modules/branches/branches.module";
 import { IssuesModule } from "./modules/issues/issues.module";
 import { PullsModule } from "./modules/pulls/pulls.module";
 import { ForksModule } from "./modules/forks/forks.module";
+
+const parseJson = json({ limit: "2mb" });
+const parseRequestBody: RequestHandler = (req, res, next) => {
+  // Nest turns parser errors into generic BadRequestExceptions, losing their type.
+  parseJson(req, res, (error) => {
+    if (error?.type === "entity.parse.failed") {
+      return next(apiError(400, "REQUEST_FAILED", "Request body must be valid JSON."));
+    }
+    next(error);
+  });
+};
 
 const allowedOrigins = () => [
   config.frontendUrl,
@@ -50,7 +62,7 @@ export class AppModule implements NestModule {
           credentials: true,
         }) as any,
         cookieParser() as any,
-        json({ limit: "2mb" }) as any,
+        parseRequestBody,
         urlencoded({ extended: true }) as any,
         RequestLoggerMiddleware,
         SessionMiddleware,

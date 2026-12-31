@@ -1,4 +1,5 @@
 import { config } from "../config/env.js";
+import { validationMessage } from "../utils/validationMessage.js";
 
 export function notFoundHandler(req, res, next) {
   res.status(404).json({
@@ -15,9 +16,6 @@ export function errorHandler(err, req, res, next) {
   }
 
   const errorObj = err && typeof err === "object" ? err : {};
-  // Never log raw sensitive errors with tokens
-  console.error(`[ERROR] ${req.method} ${req.path}:`, errorObj.message || err);
-
   const isZod = errorObj.name === "ZodError" || Array.isArray(errorObj.issues);
   const isBodyTooLarge = errorObj.type === "entity.too.large";
   const rawStatus = errorObj.status ?? errorObj.statusCode;
@@ -29,14 +27,24 @@ export function errorHandler(err, req, res, next) {
     : isBodyTooLarge
       ? "PAYLOAD_TOO_LARGE"
     : errorObj.code || (statusCode === 500 ? "INTERNAL_SERVER_ERROR" : "REQUEST_FAILED");
-  const zodMessage = isZod ? errorObj.issues?.[0]?.message : null;
+  let message;
+  if (isBodyTooLarge) {
+    message = "Request body exceeds the 2 MB limit.";
+  } else if (errorObj.type === "entity.parse.failed") {
+    message = "Request body must be valid JSON.";
+  } else if (isZod) {
+    message = validationMessage(errorObj);
+  } else {
+    message = errorObj.userMessage || errorObj.message || "An unexpected error occurred.";
+  }
+
+  const reason = isZod || errorObj.type === "entity.parse.failed" ? message : errorObj.message || err;
+  console.error(`[ERROR] ${req.method} ${req.path}:`, reason);
 
   res.status(statusCode).json({
     error: {
       code: errorCode,
-      message: isBodyTooLarge
-        ? "Request body exceeds the 2 MB limit."
-        : zodMessage || errorObj.userMessage || errorObj.message || "An unexpected error occurred.",
+      message,
       ...(errorObj.installUrl ? { installUrl: errorObj.installUrl } : {}),
       ...(config.nodeEnv === "test" && errorObj.details ? { details: errorObj.details } : {}),
     },
