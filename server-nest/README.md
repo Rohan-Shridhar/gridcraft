@@ -19,6 +19,13 @@ npm run test:server:nest    # parity harness against the Express server
 The Vite dev proxy still points at 4000 (`vite.config.js`). To serve the frontend from
 Nest instead, change that target to 4001 — nothing else in the frontend needs to change.
 
+## Troubleshooting
+
+- **Dependencies:** All packages live in the repository root `package.json`. Run `npm install` at the root rather than inside `server-nest/`.
+- **Node.js version:** Use Node.js 24.x (the shared services use the built-in `node:sqlite` module).
+- **Relative paths:** Always run the npm scripts from the repository root so `.env` and `server/data/gridcraft.sqlite` resolve correctly.
+- **Missing `dist/main.js`:** Run `npm run build:server:nest` before `npm run start:server:nest` (`dev:server:nest` and `test:server:nest` run the build step automatically).
+
 ## Structure
 
 | Path | What it is |
