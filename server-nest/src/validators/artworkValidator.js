@@ -29,6 +29,17 @@ export function isValidBackgroundColor(color) {
   return color === "transparent" || (typeof color === "string" && HEX_COLOR_REGEX.test(color));
 }
 
+function checkCellCount({ cells, gridSize }, ctx) {
+  const expected = gridSize * gridSize;
+  if (cells !== undefined && cells.length !== expected) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["cells"],
+      message: `cells array length (${cells.length}) must match gridSize * gridSize (${expected})`,
+    });
+  }
+}
+
 export const CreateArtworkInputSchema = z.object({
   name: z
     .string()
@@ -48,13 +59,7 @@ export const CreateArtworkInputSchema = z.object({
     })
     .default("transparent"),
   cells: z.array(cellSchema).max(MAX_CELLS, "Artwork exceeds the maximum grid size").optional(),
-}).refine(
-  (data) => data.cells === undefined || data.cells.length === data.gridSize * data.gridSize,
-  (data) => ({
-    message: `cells array length (${data.cells?.length}) must match gridSize * gridSize (${data.gridSize * data.gridSize})`,
-    path: ["cells"],
-  })
-);
+}).superRefine(checkCellCount);
 
 export const ArtworkSchema = z
   .object({
@@ -83,13 +88,7 @@ export const ArtworkSchema = z
       message: "Invalid updatedAt date string",
     }),
   })
-  .refine(
-    (data) => data.cells.length === data.gridSize * data.gridSize,
-    (data) => ({
-      message: `cells array length (${data.cells.length}) must match gridSize * gridSize (${data.gridSize * data.gridSize})`,
-      path: ["cells"],
-    })
-  )
+  .superRefine(checkCellCount)
   .refine(
     (data) => data.width === data.gridSize && data.height === data.gridSize,
     {
