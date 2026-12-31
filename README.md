@@ -87,9 +87,11 @@ When editing a saved artwork inside an album, undo/redo and the `A`, `B`, and `E
 
 ## Getting Started
 
-**Requirements:** Node.js 24.x
+**Requirements:** Node.js 24.x (required by the backend's built-in `node:sqlite` module) and npm.
 
 ### 1. Install dependencies
+
+Run from the repository root (a single install covers the frontend, Express backend, and NestJS backend):
 
 ```bash
 npm install
@@ -101,9 +103,10 @@ Copy the example environment configuration:
 
 ```bash
 cp .env.example .env
+# PowerShell: Copy-Item .env.example .env
 ```
 
-Fill in the `gridcraft-auth` GitHub App OAuth credentials (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`) and two distinct secrets, `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY`:
+Keep `.env` out of commits. The local pixel canvas works without GitHub credentials; sign-in, saving to GitHub, and collaboration features require the `gridcraft-auth` GitHub App OAuth credentials (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`). Also set two distinct secrets, `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY`:
 
 ```bash
 openssl rand -hex 32   # run twice, once for each secret
@@ -111,15 +114,18 @@ openssl rand -hex 32   # run twice, once for each secret
 
 In development the secrets fall back to built-in values, but production refuses to start unless both are set, distinct, and at least 32 characters. `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, and `GITHUB_WEBHOOK_SECRET` are not used by the current release. GridCraft stores its album index, issues, and pull requests in SQLite; set `GRIDCRAFT_DATABASE_PATH` to change the file location (default `server/data/gridcraft.sqlite`). See [Environment variables](docs/ENVIRONMENT.md) for the full list.
 
-### 3. Run development servers
+### 3. Run development and build commands
 
 ```bash
-npm run dev
+npm run dev              # Express backend (http://localhost:4000) + Vite frontend (http://localhost:5173)
+npm run dev:client       # Vite frontend only (proxies /api to http://localhost:4000)
+npm run dev:server       # Express backend only (http://localhost:4000)
+npm run dev:server:nest  # Build and boot the NestJS backend on http://localhost:4001
+npm run build            # Production frontend build (Vite)
+npm run preview          # Preview the production frontend build locally
 ```
 
-This starts:
-- Express backend at `http://localhost:4000`
-- Vite frontend at `http://localhost:5173` (proxies `/api` calls to the backend)
+See [server-nest/README.md](server-nest/README.md) for NestJS-specific build, start, and parity notes.
 
 ### 4. Run tests
 
@@ -128,6 +134,11 @@ npm test             # Client unit tests and crypto tests
 npm run test:client  # Client unit tests only
 npm run test:server  # Backend integration tests
 npm run test:server:nest  # Build and run NestJS parity tests
+npm test                                               # Client unit tests + server crypto tests
+npm run test:client                                    # Client unit tests only
+npm run test:server                                    # Express backend integration tests
+node --test --test-concurrency=1 server/tests/*.test.mjs  # Express backend tests run serially
+npm run test:server:nest                               # NestJS vs. Express parity test suite
 ```
 
 ### Troubleshooting
@@ -136,6 +147,11 @@ npm run test:server:nest  # Build and run NestJS parity tests
 - **Missing or invalid `.env` values:** Confirm `.env` exists and that `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY` are distinct 32+ character strings in production.
 - **Port already in use (`4000` or `5173`):** Stop the other process using that port before running `npm run dev`.
 - **SQLite database path errors:** Verify the parent directory of `GRIDCRAFT_DATABASE_PATH` (default `server/data/gridcraft.sqlite`) exists and is writable.
+- **Missing `node:sqlite` or engine errors:** Confirm you are running Node.js 24.x (`node -v`), as the backend relies on the built-in `node:sqlite` module.
+- **`database is locked` during `npm run test:server`:** Re-run the backend integration tests serially with `node --test --test-concurrency=1 server/tests/*.test.mjs`.
+- **Blank page or broken `/api` requests:** Open `http://localhost:5173` while `npm run dev` is running rather than opening `index.html` directly. If you run `npm run dev:client` alone, authentication and API-backed features still require the backend.
+- **NestJS server fails to locate `.env` or SQLite:** Run `npm run dev:server:nest` and `npm run test:server:nest` from the repository root, not inside `server-nest/`.
+- **Sign-in or GitHub saving fails locally:** Verify `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are set in `.env` and match your [GitHub App setup](docs/GITHUB_APP_SETUP.md). Local drawing on the canvas works without credentials.
 
 ---
 
