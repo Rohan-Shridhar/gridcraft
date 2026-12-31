@@ -127,7 +127,15 @@ This starts:
 npm test             # Client unit tests and crypto tests
 npm run test:client  # Client unit tests only
 npm run test:server  # Backend integration tests
+npm run test:server:nest  # Build and run NestJS parity tests
 ```
+
+### Troubleshooting
+
+- **Wrong Node.js version:** Ensure `node -v` is **24.x** (matching `"engines"` in `package.json`).
+- **Missing or invalid `.env` values:** Confirm `.env` exists and that `SESSION_SECRET` and `TOKEN_ENCRYPTION_KEY` are distinct 32+ character strings in production.
+- **Port already in use (`4000` or `5173`):** Stop the other process using that port before running `npm run dev`.
+- **SQLite database path errors:** Verify the parent directory of `GRIDCRAFT_DATABASE_PATH` (default `server/data/gridcraft.sqlite`) exists and is writable.
 
 ---
 
