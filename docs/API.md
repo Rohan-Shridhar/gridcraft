@@ -65,6 +65,11 @@ Artwork endpoints use the nested route
 Saves and deletes require the current file SHA to prevent stale writes. Only
 the album owner can modify its files.
 
+On creation, omit `cells` for a blank canvas. When supplying pixels on creation
+or saving an artwork, include exactly `gridSize * gridSize` cells. For example,
+a 16×16 grid with 255 cells returns HTTP 400 (`VALIDATION_ERROR`) with a
+message giving the supplied count (255) and the required count (256).
+
 ## GridCraft Issues
 
 - `GET /api/v1/albums/:owner/:repo/issues` — list with `state`, `author`,
