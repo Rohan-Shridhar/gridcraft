@@ -41,6 +41,7 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
   const [draggedFrame, setDraggedFrame] = useState(-1);
   const [saving, setSaving] = useState(false);
   const [migrating, setMigrating] = useState(false);
+  const [exportingGif, setExportingGif] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -234,8 +235,12 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
     }
   };
 
-  const exportGif = () => {
+  const exportGif = async () => {
+    if (exportingGif || !frames.length) return;
+    setExportingGif(true);
     try {
+      // Yield a tick so the loading state renders before synchronous GIF encoding runs.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       const exportFrames = playbackFrames.map(({ artwork, durationMs }) => {
         if (!artwork) throw new Error("A Story artwork is missing on this branch. Reload the story before exporting.");
         return { ...artwork, durationMs };
@@ -244,6 +249,8 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
       downloadGif(bytes, `${draft.id}.gif`);
     } catch (requestError) {
       showToast(requestError.message || "Could not export GIF.", "error");
+    } finally {
+      setExportingGif(false);
     }
   };
 
@@ -393,7 +400,7 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
               <button className="btn-secondary" disabled={!frames.length} onClick={() => setPlayingIndex(playingIndex < 0 ? 0 : -1)}>{playingIndex < 0 ? "Play" : "Pause"}</button>
               <button className="btn-secondary" disabled={!frames.length} onClick={() => advanceFrame(1)} aria-label="Next frame">Next</button>
               <button className="btn-secondary" disabled={!frames.length} onClick={() => setPlayingIndex(0)}>Restart</button>
-              <button className="btn-secondary" disabled={!frames.length} onClick={exportGif}>Export GIF</button>
+              <button className="btn-secondary" disabled={!frames.length || exportingGif} aria-busy={exportingGif} onClick={exportGif}>{exportingGif ? "Exporting…" : "Export GIF"}</button>
               <button className="btn-primary" disabled={saving || !hasUnsavedChanges} onClick={saveStory}>{saving ? "Saving…" : "Save Story"}</button>
             </div>
           </div>
