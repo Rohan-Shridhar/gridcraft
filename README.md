@@ -1,5 +1,5 @@
 # GridCraft 🎨
-**Current release:** `v4.0.0`\
+**Current release:** `v5.2.0`\
 **Platform direction:** A visual art and collaboration workspace backed by each creator's GitHub artwork library.
 
 GridCraft stores each creator's work in one public `gridcraft-artworks` repository. A folder represents an album, a nested folder represents a Story, and JSON files inside a Story represent editable canvas artwork. GridCraft stores its own issues, pull requests, comments, and reviews in its database; these are not GitHub Issues or Pull Requests.
