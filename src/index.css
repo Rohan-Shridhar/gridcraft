@@ -2398,10 +2398,6 @@ body.light-theme .grid-size-btn:hover:not(:disabled) {
 }
 
 @media (max-width: 480px) {
-  .site-nav-links a:nth-child(2) {
-    display: none;
-  }
-
   .btn-github-login span {
     display: none;
   }
@@ -3184,6 +3180,46 @@ body.light-theme .account-badge-btn {
 .account-chevron {
   font-size: 0.7rem;
   opacity: 0.7;
+}
+
+/* Brand and controls share the first row, navigation links take the second. */
+@media (max-width: 900px) {
+  .site-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.65rem 0;
+  }
+
+  .site-nav-links {
+    order: 1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .nav-text-btn {
+    padding-inline: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-nav-links {
+    column-gap: 0.75rem;
+  }
+
+  .nav-text-btn {
+    font-size: 0.78rem;
+  }
+
+  .account-username {
+    display: none;
+  }
+}
+
+/* Without the hero, the header is short enough to cut off the account menu. */
+.site-header:not(:has(.hero-content)) {
+  overflow: visible;
 }
 
 /* Dropdown Menu */
