@@ -1,6 +1,6 @@
 {
   "name": "gridcraft",
-  "version": "5.0.0",
+  "version": "5.2.0",
   "description": "Pixel art and collaboration workspace backed by each creator's GitHub artwork library",
   "main": "index.js",
   "scripts": {
