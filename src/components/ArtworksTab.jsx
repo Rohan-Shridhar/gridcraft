@@ -101,9 +101,9 @@ export default function ArtworksTab({ owner, repoName, storyId, branch = "master
         <div className="artworks-empty">
           <i className="fa-regular fa-image"></i>
           <h4>No artworks yet</h4>
-          <p>Create your first pixel art in this album.</p>
-          <button className="btn-primary" onClick={() => setShowNewModal(true)}>
-            <i className="fa-solid fa-plus"></i> Create Artwork
+          <p>Draw your first pixel artwork, then add it to this Story as a frame.</p>
+          <button className="dashboard-cta-btn" onClick={() => setShowNewModal(true)}>
+            <i className="fa-solid fa-plus"></i> Create First Artwork
           </button>
         </div>
       ) : (

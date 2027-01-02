@@ -202,9 +202,15 @@ export function DashboardShell({ user, onOpenEditor, onSelectAlbum, showToast })
               ? `No albums match "${searchTerm}".`
               : "Albums are folders in your public gridcraft-artworks repository. Create your first album to begin!"}
           </p>
-          <button className="dashboard-cta-btn" onClick={() => setShowCreateModal(true)}>
-            <i className="fa-solid fa-plus"></i> Create First Album
-          </button>
+          {searchTerm ? (
+            <button className="dashboard-cta-btn" onClick={() => setSearchTerm("")}>
+              <i className="fa-solid fa-xmark"></i> Clear Filter
+            </button>
+          ) : (
+            <button className="dashboard-cta-btn" onClick={() => setShowCreateModal(true)}>
+              <i className="fa-solid fa-plus"></i> Create First Album
+            </button>
+          )}
         </div>
       ) : (
         <div className="albums-grid">

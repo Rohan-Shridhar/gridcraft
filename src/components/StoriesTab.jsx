@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import apiClient from "../services/apiClient.js";
 import { sanitizeArtworkId, snapsToMigrationPlan } from "../utils/snapToStory.mjs";
 import { downloadGif, encodeStoryGif } from "../utils/gifExport.mjs";
@@ -32,6 +32,7 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [name, setName] = useState("");
+  const nameInputRef = useRef(null);
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
   const [storyDoc, setStoryDoc] = useState(null);
@@ -343,7 +344,7 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
   return (
     <div className="stories-tab">
       <form className="inline-create-form" onSubmit={createStory}>
-        <input value={name} onChange={(event) => setName(event.target.value)} placeholder="New story name" maxLength={100} required />
+        <input ref={nameInputRef} value={name} onChange={(event) => setName(event.target.value)} placeholder="New story name" maxLength={100} required />
         <input value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Description (optional)" maxLength={500} />
         <button className="btn-primary" disabled={creating} type="submit">{creating ? "Creating…" : "New Story"}</button>
       </form>
@@ -357,7 +358,14 @@ export default function StoriesTab({ owner, repoName, branch = "master", localSn
       )}
 
       {stories.length === 0 ? (
-        <div className="artworks-empty"><i className="fa-solid fa-film"></i>        <h4>No stories yet</h4><p>A Story is an ordered sequence of artworks within this album.</p></div>
+        <div className="artworks-empty">
+          <i className="fa-solid fa-film"></i>
+          <h4>No Stories yet</h4>
+          <p>A Story holds your artworks and plays them in order. Name your first Story to start drawing.</p>
+          <button className="dashboard-cta-btn" onClick={() => nameInputRef.current?.focus()}>
+            <i className="fa-solid fa-plus"></i> Create First Story
+          </button>
+        </div>
       ) : (
         <div className="artworks-grid">
           {stories.map((story) => (
